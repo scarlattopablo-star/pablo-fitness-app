@@ -57,3 +57,6 @@ ios/App/ExportOptions.plist
 
 # Tmp artifacts generados por scripts (mockups, screenshots intermedios)
 tmp-mockups/
+
+# Worktrees locales de Claude Code
+.claude/worktrees/
