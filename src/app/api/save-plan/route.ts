@@ -94,7 +94,7 @@ async function notifyClientPlanUpdated(
         const payload = JSON.stringify({
           title: `Plan de ${planLabelCap} actualizado`,
           body: `Pablo actualizo tu plan. Revisa los cambios ahora.`,
-          url: planType === "training" ? "/dashboard/plan" : "/dashboard/nutricion",
+          url: planType === "training" ? "/dashboard/plan" : "/dashboard/plan?v=nutricion",
         });
         for (const sub of subs) {
           try {
@@ -122,7 +122,7 @@ async function notifyClientPlanUpdated(
       const resend = new Resend(resendKey);
       const dashUrl = planType === "training"
         ? "https://pabloscarlattoentrenamientos.com/dashboard/plan"
-        : "https://pabloscarlattoentrenamientos.com/dashboard/nutricion";
+        : "https://pabloscarlattoentrenamientos.com/dashboard/plan?v=nutricion";
 
       await resend.emails.send({
         from: "Pablo Scarlatto <pablo@pabloscarlattoentrenamientos.com>",
