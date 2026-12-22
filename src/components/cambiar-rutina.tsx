@@ -14,10 +14,12 @@ const ENFASIS = [
 const CAMPO = "w-full bg-background border border-card-border rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-primary";
 
 /** Arma una rutina nueva para el cliente. No guarda nada hasta que Pablo la confirma. */
-export default function CambiarRutina({ clientId, survey, diasActuales, onGuardada, onCerrar }: {
+export default function CambiarRutina({ clientId, survey, diasActuales, onUsar, onGuardada, onCerrar }: {
   clientId: string;
   survey: { objective?: string; weight?: number; sex?: string; activity_level?: string } | null;
   diasActuales: number;
+  /** Mientras se edita: carga la rutina en el editor en vez de guardarla. */
+  onUsar?: (dias: TrainingDay[]) => void;
   onGuardada: (dias: TrainingDay[]) => void;
   onCerrar: () => void;
 }) {
@@ -78,7 +80,7 @@ export default function CambiarRutina({ clientId, survey, diasActuales, onGuarda
 
   return (
     <div className="mb-6 glass-card rounded-xl p-4">
-      <p className="font-bold text-base mb-3">Cambiar rutina</p>
+      <p className="font-bold text-base mb-3">Rutina nueva</p>
 
       <fieldset className="mb-4">
         <legend className="text-xs text-muted mb-2">Dónde y cómo entrena</legend>
@@ -139,8 +141,7 @@ export default function CambiarRutina({ clientId, survey, diasActuales, onGuarda
 
       {rutina && !guardada && (
         <p className="text-xs text-muted mb-3">
-          {diasActuales > 0 ? "Reemplaza su rutina actual, que queda guardada en el Historial del editor. " : ""}
-          Su dieta no cambia. Al guardar le llega un aviso por chat, email y notificación.
+          {onUsar ? "La carga en el editor para que la ajustes. No se guarda ni le llega aviso hasta que toques Guardar Cambios." : (diasActuales > 0 ? "Reemplaza su rutina actual, que queda guardada en el Historial del editor. " : "") + "Su dieta no cambia. Al guardar le llega un aviso por chat, email y notificación."}
         </p>
       )}
       {error && <p role="alert" className="text-sm text-danger mb-3">{error}</p>}
@@ -157,10 +158,10 @@ export default function CambiarRutina({ clientId, survey, diasActuales, onGuarda
           </Link>
         ) : rutina ? (
           <>
-            <button type="button" onClick={guardar} disabled={guardando}
+            <button type="button" onClick={onUsar ? () => onUsar(rutina) : guardar} disabled={guardando}
               className="inline-flex items-center gap-2 gradient-primary text-black font-bold text-sm px-4 py-2.5 rounded-xl disabled:opacity-50">
               {guardando ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-              {guardando ? "Guardando..." : diasActuales > 0 ? "Guardar y reemplazar" : "Guardar rutina"}
+              {guardando ? "Guardando..." : onUsar ? "Usar esta rutina" : diasActuales > 0 ? "Guardar y reemplazar" : "Guardar rutina"}
             </button>
             <button type="button" onClick={generar} disabled={guardando}
               className="inline-flex items-center gap-2 border border-card-border text-sm font-semibold px-4 py-2.5 rounded-xl disabled:opacity-50">

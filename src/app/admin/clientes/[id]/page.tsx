@@ -198,7 +198,7 @@ export default function ClienteDetailPage({
   const [savingProfile, setSavingProfile] = useState(false);
   const [profileSaved, setProfileSaved] = useState(false);
   const [changingObjective, setChangingObjective] = useState(false);
-  const [cambiandoRutina, setCambiandoRutina] = useState(false);
+  const [cambiandoRutina, setCambiandoRutina] = useState<"" | "arriba" | "plan">("");
   const [newObjective, setNewObjective] = useState("");
   const [regenerating, setRegenerating] = useState(false);
   const [regenerateMsg, setRegenerateMsg] = useState("");
@@ -788,8 +788,8 @@ export default function ClienteDetailPage({
             </Link>
             <button
               type="button"
-              onClick={() => setCambiandoRutina(!cambiandoRutina)}
-              aria-expanded={cambiandoRutina}
+              onClick={() => setCambiandoRutina(cambiandoRutina === "arriba" ? "" : "arriba")}
+              aria-expanded={cambiandoRutina === "arriba"}
               className="inline-flex items-center gap-2 gradient-primary text-black font-semibold text-sm px-4 py-2 rounded-xl hover:opacity-90 transition-opacity"
             >
               <RefreshCw className="h-4 w-4" /> Cambiar rutina
@@ -921,13 +921,13 @@ export default function ClienteDetailPage({
         </div>
       </div>
 
-      {cambiandoRutina && (
+      {cambiandoRutina === "arriba" && (
         <CambiarRutina
           clientId={id}
           survey={survey}
           diasActuales={trainingDays.length}
           onGuardada={(days) => { setTrainingPlan({ ...(trainingPlan || {}), data: { days }, plan_approved: true }); setEditingTraining(false); }}
-          onCerrar={() => setCambiandoRutina(false)}
+          onCerrar={() => setCambiandoRutina("")}
         />
       )}
 
@@ -1107,6 +1107,28 @@ export default function ClienteDetailPage({
           )}
         </button>
 
+        {/* Crear una rutina nueva para casa, gimnasio, funcional... tambien mientras se edita */}
+        <button
+          type="button"
+          onClick={() => setCambiandoRutina(cambiandoRutina === "plan" ? "" : "plan")}
+          aria-expanded={cambiandoRutina === "plan"}
+          className="mt-3 w-full inline-flex items-center justify-center gap-2 gradient-primary text-black font-bold text-sm px-4 py-2.5 rounded-xl"
+        >
+          <RefreshCw className="h-4 w-4 shrink-0" /> Crear rutina: casa, gimnasio, funcional…
+        </button>
+        {cambiandoRutina === "plan" && (
+          <div className="mt-3">
+            <CambiarRutina
+              clientId={id}
+              survey={survey}
+              diasActuales={trainingDays.length}
+              onUsar={editingTraining ? (days) => { setEditTrainingData(JSON.parse(JSON.stringify(days))); setExerciseSearch(null); setExpandTraining(true); setCambiandoRutina(""); } : undefined}
+              onGuardada={(days) => { setTrainingPlan({ ...(trainingPlan || {}), data: { days }, plan_approved: true }); setExpandTraining(true); }}
+              onCerrar={() => setCambiandoRutina("")}
+            />
+          </div>
+        )}
+
         {trainingDays.length === 0 && (
           <div className="mt-2 flex items-center gap-3 flex-wrap">
             <p className="text-sm text-muted">Sin plan asignado</p>
@@ -1235,8 +1257,8 @@ export default function ClienteDetailPage({
 
                     return (
                     <div key={exIdx} className="text-sm">
-                      <div className="flex items-center gap-2">
-                      <div className="flex-1 relative">
+                      <div className="flex flex-wrap sm:flex-nowrap items-center gap-2">
+                      <div className="basis-full sm:basis-0 flex-1 min-w-0 relative">
                         <button
                           onClick={() => setExerciseSearch(isActive ? null : { dayIdx, exIdx, query: "" })}
                           className="w-full flex items-center gap-2 bg-card-border/20 rounded px-2 py-1.5 text-xs text-left focus:outline-none focus:ring-1 focus:ring-primary hover:bg-card-border/30 transition-colors"
@@ -1338,7 +1360,7 @@ export default function ClienteDetailPage({
                           updated[dayIdx].exercises[exIdx] = { ...ex, reps: e.target.value };
                           setEditTrainingData(updated);
                         }}
-                        className="w-14 bg-card-border/20 rounded px-1 py-1 text-xs text-center focus:outline-none focus:ring-1 focus:ring-primary"
+                        aria-label="Repeticiones" className="flex-1 min-w-0 sm:flex-none sm:w-20 bg-card-border/20 rounded px-1 py-1 text-xs text-center focus:outline-none focus:ring-1 focus:ring-primary"
                         placeholder="Reps"
                       />
                       <input
@@ -1348,7 +1370,7 @@ export default function ClienteDetailPage({
                           updated[dayIdx].exercises[exIdx] = { ...ex, rest: e.target.value };
                           setEditTrainingData(updated);
                         }}
-                        className="w-12 bg-card-border/20 rounded px-1 py-1 text-xs text-center focus:outline-none focus:ring-1 focus:ring-primary"
+                        aria-label="Descanso" className="w-16 bg-card-border/20 rounded px-1 py-1 text-xs text-center focus:outline-none focus:ring-1 focus:ring-primary"
                         placeholder="Rest"
                       />
                       <button
@@ -1357,9 +1379,9 @@ export default function ClienteDetailPage({
                           updated[dayIdx].exercises.splice(exIdx, 1);
                           setEditTrainingData(updated);
                         }}
-                        className="text-danger/60 hover:text-danger"
+                        aria-label="Quitar ejercicio" className="text-danger p-2"
                       >
-                        <X className="h-3.5 w-3.5" />
+                        <X className="h-4 w-4" />
                       </button>
                       </div>
                       {/* GIF picker — aparece cuando el ejercicio ya esta seleccionado */}
