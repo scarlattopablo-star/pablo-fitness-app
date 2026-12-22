@@ -97,24 +97,26 @@ export default function AdminRevisionesPage() {
   }
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-6">
-      <Link href="/admin" className="flex items-center gap-2 text-muted hover:text-white mb-4 text-sm">
-        <ArrowLeft className="h-4 w-4" /> Volver al admin
-      </Link>
-
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h1 className="text-2xl font-black flex items-center gap-2">
-            <History className="h-6 w-6 text-primary" /> Historial de ajustes
-          </h1>
-          <p className="text-muted text-sm">
-            Ajustes aplicados automaticamente a partir de check-ins semanales.
-            Si necesitas revertir alguno, edita el plan del cliente directamente.
-          </p>
+    <div className="max-w-4xl">
+      <div className="app-cabecera">
+        <Link href="/admin" className="flex items-center gap-2 text-muted hover:text-white mb-4 text-sm">
+          <ArrowLeft className="h-4 w-4" /> Volver al admin
+        </Link>
+  
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <h1 className="text-2xl font-black flex items-center gap-2">
+              <History className="h-6 w-6 text-primary" /> Historial de ajustes
+            </h1>
+            <p className="text-muted text-sm">
+              Ajustes aplicados automaticamente a partir de check-ins semanales.
+              Si necesitas revertir alguno, edita el plan del cliente directamente.
+            </p>
+          </div>
+          <button onClick={fetchRevisions} className="text-muted hover:text-primary p-2">
+            <RefreshCw className="h-4 w-4" />
+          </button>
         </div>
-        <button onClick={fetchRevisions} className="text-muted hover:text-primary p-2">
-          <RefreshCw className="h-4 w-4" />
-        </button>
       </div>
 
       {error && (
@@ -203,7 +205,7 @@ export default function AdminRevisionesPage() {
                 {/* Estado + acceso al cliente (auto-aplicado, sin acciones manuales) */}
                 <div className="flex items-center justify-between gap-2">
                   <span className={`text-xs font-bold px-3 py-1.5 rounded-full ${
-                    r.status === "applied"  ? "bg-success/10 text-success" :
+                    r.status === "applied"  ? "bg-emerald-500/10 text-emerald-400" :
                     r.status === "rejected" ? "bg-muted/10 text-muted" :
                     "bg-warning/10 text-warning"
                   }`}>

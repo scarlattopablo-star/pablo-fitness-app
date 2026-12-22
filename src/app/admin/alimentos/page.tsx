@@ -229,11 +229,11 @@ export default function AlimentosPage() {
   return (
     <div>
       {/* Header */}
-      <div className="flex items-center gap-3 mb-6">
+      <div className="app-cabecera flex flex-wrap items-center gap-3">
         <Link href="/admin" className="text-muted hover:text-white transition-colors">
           <ArrowLeft className="h-5 w-5" />
         </Link>
-        <div className="flex-1">
+        <div className="flex-1 min-w-0 basis-56">
           <h1 className="text-xl font-black">Alimentos personalizados</h1>
           <p className="text-xs text-muted">{foods.length} alimento{foods.length !== 1 ? "s" : ""} creado{foods.length !== 1 ? "s" : ""}</p>
         </div>

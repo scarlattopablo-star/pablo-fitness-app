@@ -99,8 +99,10 @@ export default function AccesoGratisPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-black mb-2">Gestión de Accesos</h1>
-      <p className="text-muted mb-8">Generá códigos QR para agregar clientes o regalar planes.</p>
+      <div className="app-cabecera">
+        <h1 className="text-2xl font-black mb-2">Gestión de Accesos</h1>
+        <p className="text-muted mb-8">Generá códigos QR para agregar clientes o regalar planes.</p>
+      </div>
 
       {/* Tabs */}
       <div className="flex gap-2 mb-8">

@@ -120,7 +120,7 @@ export default function AdminVerify2FA() {
             </div>
           ) : (
             <>
-              <div className="flex justify-center gap-3 mb-6" onPaste={handlePaste}>
+              <div className="flex justify-center gap-2 mb-6" onPaste={handlePaste}>
                 {pin.map((digit, i) => (
                   <input
                     key={i}
@@ -131,7 +131,7 @@ export default function AdminVerify2FA() {
                     value={digit}
                     onChange={(e) => handleChange(i, e.target.value)}
                     onKeyDown={(e) => handleKeyDown(i, e)}
-                    className="w-12 h-14 text-center text-2xl font-bold bg-white/5 border border-card-border rounded-xl focus:border-primary focus:outline-none transition-colors"
+                    className="w-12 min-w-0 h-14 text-center text-2xl font-bold bg-white/5 border border-card-border rounded-xl focus:border-primary focus:outline-none transition-colors"
                     disabled={loading}
                     autoFocus={i === 0}
                   />

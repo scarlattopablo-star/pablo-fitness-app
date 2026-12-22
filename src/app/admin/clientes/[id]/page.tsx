@@ -557,19 +557,21 @@ export default function ClienteDetailPage({
 
   return (
     <div>
-      <Link href="/admin/clientes" className="inline-flex items-center gap-2 text-muted hover:text-white mb-6 transition-colors">
-        <ArrowLeft className="h-4 w-4" />
-        Volver a clientes
-      </Link>
+      <div className="app-cabecera">
+        <Link href="/admin/clientes" className="inline-flex items-center gap-2 text-muted hover:text-white mb-6 transition-colors">
+          <ArrowLeft className="h-4 w-4" />
+          Volver a clientes
+        </Link>
+        <h1 className="text-2xl font-black">{client.full_name || "Sin nombre"}</h1>
+      </div>
 
       <div className="flex items-start gap-4 mb-8">
-        <div className="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center">
+        <div className="w-14 h-14 shrink-0 rounded-full bg-primary/10 flex items-center justify-center">
           <span className="text-xl font-bold text-primary">
             {(client.full_name || client.email || "?")[0].toUpperCase()}
           </span>
         </div>
         <div>
-          <h1 className="text-2xl font-black">{client.full_name || "Sin nombre"}</h1>
           <div className="flex flex-wrap items-center gap-4 text-sm text-muted">
             <span className="flex items-center gap-1"><Mail className="h-3 w-3" /> {client.email}</span>
             {client.phone && <span className="flex items-center gap-1"><Phone className="h-3 w-3" /> {client.phone}</span>}
@@ -748,7 +750,7 @@ export default function ClienteDetailPage({
           {trainingPlan && (
             <div className="flex items-center gap-2 mt-3">
               {trainingPlan.plan_approved ? (
-                <span className="text-xs bg-primary/10 text-primary px-3 py-1 rounded-full font-bold">Plan Aprobado</span>
+                <span className="text-xs bg-emerald-500/10 text-emerald-400 px-3 py-1 rounded-full font-bold">Plan Aprobado</span>
               ) : (
                 <>
                   <span className="text-xs bg-yellow-500/10 text-yellow-500 px-3 py-1 rounded-full font-bold">Pendiente de Aprobacion</span>
@@ -998,7 +1000,7 @@ export default function ClienteDetailPage({
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-sm">
             <div>
               <p className="text-xs text-muted">Estado</p>
-              <p className={subscription.status === "active" ? "text-primary font-bold" : "text-danger font-bold"}>
+              <p className={subscription.status === "active" ? "text-emerald-400 font-bold" : "text-danger font-bold"}>
                 {subscription.status === "active" ? "Activa" : subscription.status}
               </p>
             </div>
@@ -1040,7 +1042,7 @@ export default function ClienteDetailPage({
               <p className="text-[10px] text-muted mt-1">Cambia el plan a cliente directo sin vencimiento. No se pierde ninguna información.</p>
             </div>
           ) : (
-            <p className="mt-3 text-xs text-primary font-semibold">✓ Cliente Directo</p>
+            <p className="mt-3 text-xs text-emerald-400 font-semibold">✓ Cliente Directo</p>
           )}
           </>
         ) : (

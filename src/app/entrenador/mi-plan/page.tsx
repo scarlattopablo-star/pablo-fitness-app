@@ -8,7 +8,7 @@ export default function MiPlanPage() {
   const { user } = useAuth();
   if (!user) return null;
   return (
-    <div className="max-w-5xl mx-auto p-4 md:p-6">
+    <div className="max-w-5xl mx-auto p-[var(--pad)]">
       <PlanEditor clientId={user.id} mode="self" />
     </div>
   );

@@ -126,7 +126,7 @@ export default function ClientesPage() {
                             <span className="text-[9px] bg-yellow-500/10 text-yellow-500 px-1.5 py-0.5 rounded font-bold">Pendiente</span>
                           )}
                           {client.isDirectClient && client.planApproved === true && (
-                            <span className="text-[9px] bg-primary/10 text-primary px-1.5 py-0.5 rounded font-bold">Aprobado</span>
+                            <span className="text-[9px] bg-emerald-500/10 text-emerald-400 px-1.5 py-0.5 rounded font-bold">Aprobado</span>
                           )}
                         </div>
                       </div>
@@ -152,8 +152,10 @@ export default function ClientesPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-black mb-2">Clientes</h1>
-      <p className="text-muted mb-6">{clients.length} clientes registrados</p>
+      <div className="app-cabecera">
+        <h1 className="text-2xl font-black mb-2">Clientes</h1>
+        <p className="text-muted mb-6">{clients.length} clientes registrados</p>
+      </div>
 
       <div className="flex flex-col sm:flex-row gap-3 mb-6">
         <div className="relative flex-1">

@@ -45,7 +45,7 @@ export default function EntrenadorClientePage({
 
   if (error || !data) {
     return (
-      <div className="max-w-3xl mx-auto p-4 md:p-6">
+      <div className="max-w-3xl mx-auto p-[var(--pad)]">
         <Link href="/entrenador" className="flex items-center gap-2 text-muted hover:text-white mb-6">
           <ArrowLeft className="h-4 w-4" /> Volver
         </Link>
@@ -90,8 +90,8 @@ export default function EntrenadorClientePage({
   const pathologies: string[] = Array.isArray(survey.pathologies) ? survey.pathologies.filter(Boolean) : [];
 
   return (
-    <div className="max-w-3xl mx-auto p-4 md:p-6">
-      <div className="flex items-center gap-3 mb-4">
+    <div className="max-w-3xl mx-auto p-[var(--pad)]">
+      <div className="app-cabecera flex items-center gap-3">
         <Link href="/entrenador" className="text-muted hover:text-white">
           <ArrowLeft className="h-5 w-5" />
         </Link>

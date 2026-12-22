@@ -1,5 +1,5 @@
-/* Estilo rojo de la web publica. Redefine los colores y las clases compartidas
-   (glass-card, gradient-primary, etc.) solo dentro de .tema: el panel de alumnos y el admin no cambian. */
+/* Estilo rojo de la web, la app de alumnos y el panel. Redefine los colores y las clases compartidas
+   (glass-card, gradient-primary, etc.) dentro de .tema. */
 .tema {
   --red: #e8392c;
   --ink: #141110;

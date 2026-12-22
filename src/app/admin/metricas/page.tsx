@@ -182,21 +182,23 @@ export default function AdminMetricasPage() {
   const countryMax = Math.max(...countryEntries.map(([, v]) => v), 1);
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-6 pb-24">
-      <Link href="/admin" className="flex items-center gap-2 text-muted hover:text-white mb-4 text-sm">
-        <ArrowLeft className="h-4 w-4" /> Volver al admin
-      </Link>
-
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h1 className="text-2xl font-black">Metricas de Nutricion</h1>
-          <p className="text-muted text-sm">
-            Estado de F3+F4+F5: variedad semanal, suplementacion, check-ins.
-          </p>
+    <div className="max-w-6xl">
+      <div className="app-cabecera">
+        <Link href="/admin" className="flex items-center gap-2 text-muted hover:text-white mb-4 text-sm">
+          <ArrowLeft className="h-4 w-4" /> Volver al admin
+        </Link>
+  
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <h1 className="text-2xl font-black">Metricas de Nutricion</h1>
+            <p className="text-muted text-sm">
+              Estado de F3+F4+F5: variedad semanal, suplementacion, check-ins.
+            </p>
+          </div>
+          <button onClick={fetchMetrics} className="text-muted hover:text-primary p-2" title="Actualizar">
+            <RefreshCw className="h-4 w-4" />
+          </button>
         </div>
-        <button onClick={fetchMetrics} className="text-muted hover:text-primary p-2" title="Actualizar">
-          <RefreshCw className="h-4 w-4" />
-        </button>
       </div>
 
       {/* === SECCION 1: OPERACION DE HOY === */}

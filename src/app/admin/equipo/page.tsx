@@ -69,7 +69,7 @@ export default function EquipoAdminPage() {
 
   return (
     <div>
-      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mb-6">
+      <div className="app-cabecera flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-black mb-2">Equipo</h1>
           <p className="text-muted">Entrenadores que pueden ver y entrenar a tus clientes personalizados</p>
@@ -104,7 +104,7 @@ export default function EquipoAdminPage() {
                           <p className="font-bold truncate">{t.full_name || "Sin nombre"}</p>
                           <p className="text-[11px] text-muted">En el equipo desde {fmt(t.since)}</p>
                         </div>
-                        <span className="text-[10px] bg-primary/10 text-primary px-2 py-0.5 rounded-full font-bold">Activa</span>
+                        <span className="text-[10px] bg-emerald-500/10 text-emerald-400 px-2 py-0.5 rounded-full font-bold">Activa</span>
                       </div>
                       <div className="space-y-1.5 text-sm">
                         {t.email && <a href={`mailto:${t.email}`} className="flex items-center gap-2 text-muted hover:text-white"><Mail className="h-4 w-4" /> {t.email}</a>}

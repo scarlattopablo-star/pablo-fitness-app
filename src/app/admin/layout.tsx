@@ -3,13 +3,16 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Dumbbell, LayoutDashboard, Users, ClipboardList,
+  LayoutDashboard, Users, ClipboardList,
   CreditCard, BookOpen, LogOut, Menu, X, Gift, Download, Smartphone, Share, Trash2,
   MessageCircle, Wand2, Apple, UserCog,
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useAuth } from "@/lib/auth-context";
 import { useRouter } from "next/navigation";
+import { fuentesWeb } from "@/lib/fuentes-web";
+import "../dashboard/app.css";
+import "./admin.css";
 import { syncPushSubscription, requestPushPermission, isPushSupported } from "@/lib/push-notifications";
 
 const NAV_ITEMS = [
@@ -104,20 +107,18 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   // If on verify page, render children directly without the admin layout
   if (pathname === "/admin/verify") {
-    return <>{children}</>;
+    return <div className={`tema app admin ${fuentesWeb}`}>{children}</div>;
   }
 
   return (
-    <div className="min-h-screen flex">
+    <div className={`tema app admin min-h-screen flex ${fuentesWeb}`}>
       {/* SIDEBAR */}
-      <aside className="hidden md:flex w-64 glass-card border-r border-card-border flex-col fixed h-screen">
+      <aside className="app-lateral hidden md:flex w-64 flex-col fixed h-screen overflow-y-auto">
         <div className="p-6 border-b border-card-border">
-          <Link href="/admin" className="flex items-center gap-2">
-            <Dumbbell className="h-6 w-6 text-primary" />
-            <div>
-              <p className="font-bold text-sm leading-tight">ADMIN PANEL</p>
-              <p className="text-xs text-muted">Pablo Scarlatto</p>
-            </div>
+          <Link href="/admin" className="block">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/images/landing/logo-negro.webp" alt="Pablo Scarlatto" className="w-44 h-auto" />
+            <p className="text-xs text-muted mt-2">Panel de administración</p>
           </Link>
         </div>
         <nav className="flex-1 p-4 space-y-1">
@@ -127,9 +128,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               <Link
                 key={item.href}
                 href={item.href}
+                aria-current={isActive ? "page" : undefined}
                 className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition-all ${
                   isActive
-                    ? "bg-primary/10 text-primary font-semibold"
+                    ? ""
                     : "text-muted hover:text-white hover:bg-white/5"
                 }`}
               >
@@ -176,18 +178,19 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       </aside>
 
       {/* MOBILE NAV */}
-      <div className="md:hidden fixed top-0 w-full z-50 glass-card border-b border-card-border">
+      <div className="app-barra md:hidden fixed top-0 w-full z-50">
         <div className="px-4 h-14 flex items-center justify-between">
-          <Link href="/admin" className="flex items-center gap-2">
-            <Dumbbell className="h-5 w-5 text-primary" />
-            <span className="font-bold text-sm">ADMIN</span>
+          <Link href="/admin" className="flex items-center gap-3">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/images/landing/logo-negro.webp" alt="Pablo Scarlatto" className="logo" />
+            <span className="font-bold text-sm">Admin</span>
           </Link>
-          <button onClick={() => setMenuOpen(!menuOpen)}>
+          <button onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"}>
             {menuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
           </button>
         </div>
         {menuOpen && (
-          <nav className="p-4 space-y-1 border-t border-card-border bg-background">
+          <nav className="app-menu p-4 space-y-1">
             {NAV_ITEMS.map((item) => {
               const isActive = pathname === item.href;
               return (
@@ -225,7 +228,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         )}
       </div>
 
-      <main className="flex-1 md:ml-64 pt-14 md:pt-0">
+      <main className="flex-1 min-w-0 md:ml-64 pt-14 md:pt-0">
         <div className="p-4 sm:p-6 lg:p-8">{children}</div>
       </main>
     </div>

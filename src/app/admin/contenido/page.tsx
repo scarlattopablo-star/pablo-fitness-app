@@ -765,12 +765,11 @@ export default function ContenidoPage() {
   };
 
   return (
-    <div className="p-4 sm:p-6 max-w-6xl">
-      <div className="flex items-center gap-2 mb-1">
-        <Sparkles className="h-5 w-5 text-primary" />
+    <div className="max-w-6xl">
+      <div className="app-cabecera">
         <h1 className="text-2xl font-black">Generador de contenido</h1>
+        <p className="text-sm text-muted">Creá imágenes listas para Instagram desde plantillas.</p>
       </div>
-      <p className="text-sm text-muted mb-6">Creá imágenes listas para Instagram desde plantillas.</p>
 
       {/* ── AI GENERATOR ─────────────────────────── */}
       <div className="mb-6 p-4 rounded-2xl border border-primary/40 bg-primary/5">

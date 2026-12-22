@@ -14,8 +14,10 @@ const ICON_MAP: Record<string, React.ElementType> = {
 export default function AdminPlanesPage() {
   return (
     <div>
-      <h1 className="text-2xl font-black mb-2">Gestionar Planes</h1>
-      <p className="text-muted mb-6">Administrá los 10 planes de entrenamiento y nutrición</p>
+      <div className="app-cabecera">
+        <h1 className="text-2xl font-black mb-2">Gestionar Planes</h1>
+        <p className="text-muted mb-6">Administrá los 10 planes de entrenamiento y nutrición</p>
+      </div>
 
       <div className="space-y-4">
         {PLANS.map((plan) => {

@@ -5,6 +5,9 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { ArrowLeft, UserCog } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
+import { fuentesWeb } from "@/lib/fuentes-web";
+import "../dashboard/app.css";
+import "../admin/admin.css";
 import { RatLoader } from "@/components/rat-loader";
 
 // Area del entrenador suplente: solo ver clientes personalizados y entrenarlos.
@@ -22,21 +25,21 @@ export default function EntrenadorLayout({ children }: { children: React.ReactNo
 
   if (!ready || !allowed) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className={`tema app admin min-h-screen flex items-center justify-center ${fuentesWeb}`}>
         <RatLoader size={64} />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen">
-      <header className="sticky top-0 z-40 backdrop-blur-md bg-background/80 border-b border-card-border/50">
+    <div className={`tema app admin min-h-screen ${fuentesWeb}`}>
+      <header className="app-barra sticky top-0 z-40">
         <div className="max-w-3xl mx-auto px-4 h-14 flex items-center justify-between">
-          <Link href="/dashboard" className="flex items-center gap-2 text-sm text-muted hover:text-white">
+          <Link href="/dashboard" className="flex items-center gap-2 text-sm font-semibold">
             <ArrowLeft className="h-4 w-4" /> Mi app
           </Link>
           <Link href="/entrenador" className="flex items-center gap-2 text-sm font-bold">
-            <UserCog className="h-4 w-4 text-accent" /> Entrenador
+            <UserCog className="h-4 w-4" /> Entrenador
           </Link>
         </div>
       </header>

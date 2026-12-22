@@ -126,13 +126,12 @@ export default function PapeleraPage() {
 
   return (
     <div>
-      <div className="flex items-center gap-3 mb-2">
-        <Trash2 className="h-6 w-6 text-muted" />
+      <div className="app-cabecera">
         <h1 className="text-2xl font-black">Papelera</h1>
+        <p className="text-muted">
+          Clientes eliminados. Podes restaurarlos o eliminarlos definitivamente.
+        </p>
       </div>
-      <p className="text-muted mb-6">
-        Clientes eliminados. Podes restaurarlos o eliminarlos definitivamente.
-      </p>
 
       {error && (
         <div className="bg-danger/10 border border-danger/30 text-danger text-sm rounded-xl p-3 mb-4">
@@ -170,7 +169,7 @@ export default function PapeleraPage() {
                   <button
                     onClick={() => restoreClient(client.id)}
                     disabled={isBusy}
-                    className="flex items-center gap-2 px-4 py-2 rounded-xl bg-primary/10 text-primary hover:bg-primary/20 transition-colors text-sm font-medium disabled:opacity-50"
+                    className="flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 transition-colors text-sm font-medium disabled:opacity-50"
                   >
                     {restoring === client.id ? (
                       <Loader2 className="h-4 w-4 animate-spin" />

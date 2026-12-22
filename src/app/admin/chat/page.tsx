@@ -370,7 +370,7 @@ export default function AdminChatPage() {
             </div>
 
             {/* Messages area */}
-            <div className="flex-1 overflow-y-auto px-4 py-3" style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.02'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E\")" }}>
+            <div className="flex-1 overflow-y-auto px-4 py-3" style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23141110' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E\")" }}>
               {loadingMessages ? (
                 <div className="text-center text-muted text-sm py-8">Cargando mensajes...</div>
               ) : messages.length === 0 ? (
@@ -407,7 +407,7 @@ export default function AdminChatPage() {
                             <p className="text-[11px] font-semibold text-primary mb-0.5">{msg.sender_name}</p>
                           )}
                           <p className="text-[13px] whitespace-pre-wrap break-words leading-snug">{msg.content}</p>
-                          <p className={`text-[10px] mt-0.5 text-right flex items-center justify-end gap-0 ${isMine ? "text-black/40" : "text-muted"}`}>
+                          <p className={`text-[10px] mt-0.5 text-right flex items-center justify-end gap-0 ${isMine ? "text-black/50" : "text-muted"}`}>
                             {formatTime(msg.created_at)}
                             {isMine && (
                               <svg viewBox="0 0 16 11" width="16" height="11" className="inline-block ml-1 -mb-0.5">

@@ -1018,6 +1018,7 @@ export default function PlanEditor({
 
   return (
     <div>
+      <div className="app-cabecera">
       <Link href={isAdmin ? `/admin/clientes/${clientId}` : "/entrenador"} className="inline-flex items-center gap-2 text-muted hover:text-white mb-6 transition-colors">
         <ArrowLeft className="h-4 w-4" />
         {isAdmin ? "Volver al cliente" : "Volver"}
@@ -1027,6 +1028,7 @@ export default function PlanEditor({
       <p className="text-muted mb-6">
         {loadingPlan ? "Cargando plan existente..." : isAdmin ? "Editá el plan personalizado para este cliente" : "Editá tu rutina y tu dieta, o generalas automaticamente segun tu encuesta"}
       </p>
+      </div>
 
       {!isAdmin && (
         <div className="glass-card rounded-2xl p-4 mb-6">

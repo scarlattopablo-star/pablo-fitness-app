@@ -78,8 +78,10 @@ export default function PagosPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-black mb-2">Pagos</h1>
-      <p className="text-muted mb-6">Historial de pagos vía MercadoPago</p>
+      <div className="app-cabecera">
+        <h1 className="text-2xl font-black mb-2">Pagos</h1>
+        <p className="text-muted mb-6">Historial de pagos vía MercadoPago</p>
+      </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
         <div className="glass-card rounded-2xl p-5">
@@ -88,7 +90,7 @@ export default function PagosPage() {
           <p className="text-xs text-muted">Total cobrado</p>
         </div>
         <div className="glass-card rounded-2xl p-5">
-          <CheckCircle className="h-5 w-5 text-primary mb-2" />
+          <CheckCircle className="h-5 w-5 text-emerald-400 mb-2" />
           <p className="text-2xl font-black">
             {payments.filter((p) => p.status === "approved").length}
           </p>
@@ -144,7 +146,7 @@ export default function PagosPage() {
                       <span
                         className={`inline-flex items-center gap-1 text-xs px-2 py-1 rounded-full font-medium ${
                           payment.status === "approved"
-                            ? "bg-primary/10 text-primary"
+                            ? "bg-emerald-500/10 text-emerald-400"
                             : payment.status === "pending"
                             ? "bg-warning/10 text-warning"
                             : "bg-danger/10 text-danger"

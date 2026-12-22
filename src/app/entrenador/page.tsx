@@ -42,7 +42,12 @@ export default function EntrenadorClientesPage() {
   );
 
   return (
-    <div className="max-w-3xl mx-auto p-4 md:p-6">
+    <div className="max-w-3xl mx-auto p-[var(--pad)]">
+      <div className="app-cabecera">
+        <h1 className="text-2xl font-black mb-1">Clientes a entrenar</h1>
+        <p className="text-muted text-sm mb-6">Clientes personalizados de Pablo. Podes ver su plan y cargar la sesion cuando los entrenas.</p>
+      </div>
+
       <Link href="/entrenador/mi-plan"
         className="flex items-center justify-between glass-card rounded-2xl p-4 mb-6 hover:border-primary/40 transition-colors">
         <div>
@@ -51,9 +56,6 @@ export default function EntrenadorClientesPage() {
         </div>
         <ChevronRight className="h-4 w-4 text-muted" />
       </Link>
-
-      <h1 className="text-2xl font-black mb-1">Clientes a entrenar</h1>
-      <p className="text-muted text-sm mb-6">Clientes personalizados de Pablo. Podes ver su plan y cargar la sesion cuando los entrenas.</p>
 
       <div className="relative mb-6">
         <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted" />

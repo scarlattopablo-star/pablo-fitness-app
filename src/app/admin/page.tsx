@@ -107,7 +107,7 @@ export default function AdminDashboard() {
 
   return (
     <div>
-      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mb-6">
+      <div className="app-cabecera flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-black mb-2">Dashboard</h1>
           <p className="text-muted">Metricas en tiempo real de tu negocio</p>
@@ -176,21 +176,15 @@ export default function AdminDashboard() {
             <div className="h-52">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={metrics.revenueChart.map(r => ({ ...r, label: monthLabel(r.month) }))}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
-                  <XAxis dataKey="label" tick={{ fill: "#888", fontSize: 12 }} axisLine={false} />
-                  <YAxis tick={{ fill: "#888", fontSize: 12 }} axisLine={false} tickFormatter={(v) => `$${v}`} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--linea)" />
+                  <XAxis dataKey="label" tick={{ fill: "var(--muted)", fontSize: 12 }} axisLine={false} />
+                  <YAxis tick={{ fill: "var(--muted)", fontSize: 12 }} axisLine={false} tickFormatter={(v) => `$${v}`} />
                   <Tooltip
-                    contentStyle={{ background: "#1a1a2e", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "12px" }}
-                    labelStyle={{ color: "#888" }}
+                    contentStyle={{ background: "var(--card-bg)", border: "2px solid var(--card-border)" }}
+                    labelStyle={{ color: "var(--muted)" }}
                     formatter={(value) => [`$${Number(value).toLocaleString()} UYU`, "Revenue"]}
                   />
-                  <Bar dataKey="amount" fill="url(#barGradient)" radius={[6, 6, 0, 0]} />
-                  <defs>
-                    <linearGradient id="barGradient" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#CDFF00" />
-                      <stop offset="100%" stopColor="#88aa00" />
-                    </linearGradient>
-                  </defs>
+                  <Bar dataKey="amount" fill="var(--red)" radius={[6, 6, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>

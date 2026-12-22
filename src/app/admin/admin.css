@@ -1,0 +1,19 @@
+/* Panel de administracion y area de entrenador: mismo estilo que la app de alumnos
+   (tema.css + dashboard/app.css), con los colores de estado que en el panel informan algo. */
+.admin .app-cabecera { box-shadow: 0 0 0 100vmax var(--red); clip-path: inset(0 -100vmax); }
+.tema.app.admin .app-cabecera h1 { font-size: 32px; }
+.tema.app.admin .app-cabecera a.gradient-primary, .tema.app.admin .app-cabecera button.gradient-primary { color: #fff; margin-bottom: 0; }
+
+/* Activo / pendiente / vencido */
+.tema.app.admin .text-emerald-400, .tema.app.admin .text-green-400 { color: #0b6b43; }
+.tema.app.admin [class*="bg-emerald-500/"] { background: #dcefe4; }
+.tema.app.admin [class*="border-emerald-500/"] { border-color: #0b6b43; }
+.tema.app.admin .text-pink-400, .tema.app.admin .text-cyan-400 { color: var(--ink); }
+
+/* Texto blanco sobre botones y globos de color */
+.tema.app.admin .bg-primary.text-black, .tema.app.admin .bg-danger.text-white, .tema.app.admin .bg-red-600.text-white { color: #fff; }
+.tema.app.admin .bg-orange-500 { background: var(--yellow); }
+
+.admin .app-lateral nav a { padding-block: 9px; }
+.admin .app-lateral { z-index: 20; }
+.tema.app.admin .bg-primary\/5.border-l-2 { background: #fff0b8; }

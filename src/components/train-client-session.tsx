@@ -291,18 +291,15 @@ export default function TrainClientSession({
   }
 
   return (
-    <div className="p-4 md:p-6 max-w-3xl mx-auto">
+    <div className={isAdmin ? "max-w-3xl" : "p-[var(--pad)] max-w-3xl mx-auto"}>
       {/* Header */}
-      <div className="flex items-center gap-3 mb-4">
+      <div className="app-cabecera flex items-center gap-3">
         <Link href={backHref} className="text-muted hover:text-white">
           <ArrowLeft className="h-5 w-5" />
         </Link>
         <div className="flex-1">
           <h1 className="text-xl font-black">Entrenar como {clientName}</h1>
           <p className="text-xs text-muted">Los datos se guardan en la cuenta del cliente</p>
-        </div>
-        <div className="w-10 h-10 rounded-xl bg-primary/20 flex items-center justify-center">
-          <Dumbbell className="h-5 w-5 text-primary" />
         </div>
       </div>
 
@@ -487,9 +484,9 @@ export default function TrainClientSession({
                                     <div key={si} className={`flex items-center gap-2 rounded-lg px-1 py-0.5 transition-colors ${s.completed ? "bg-emerald-500/5" : ""}`}>
                                       <button
                                         onClick={() => toggleSetComplete(ex.id, si, ex.rest)}
-                                        className={`w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition-colors ${s.completed ? "bg-emerald-500 border-emerald-500" : "border-card-border hover:border-primary"}`}
+                                        className={`w-9 h-9 rounded-md border flex items-center justify-center shrink-0 transition-colors ${s.completed ? "bg-emerald-500 border-emerald-500" : "border-card-border hover:border-primary"}`}
                                       >
-                                        {s.completed && <Check className="h-3 w-3 text-black" />}
+                                        {s.completed && <Check className="h-5 w-5 text-black" />}
                                       </button>
                                       <span className="text-[10px] text-muted w-4 shrink-0">S{s.set}</span>
                                       <input
@@ -498,7 +495,7 @@ export default function TrainClientSession({
                                         value={s.weight || ""}
                                         onChange={e => updateSessionSet(ex.id, si, "weight", Number(e.target.value))}
                                         placeholder="kg"
-                                        className={`flex-1 bg-background border border-card-border rounded-lg px-2.5 py-1.5 text-sm focus:outline-none focus:border-primary ${s.completed ? "opacity-60" : ""}`}
+                                        className={`flex-1 min-w-0 bg-background border border-card-border rounded-lg px-2.5 py-1.5 text-sm focus:outline-none focus:border-primary ${s.completed ? "opacity-60" : ""}`}
                                       />
                                       <span className="text-[10px] text-muted">x</span>
                                       <input
