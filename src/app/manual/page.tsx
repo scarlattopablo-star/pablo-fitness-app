@@ -199,11 +199,11 @@ export default function ManualPage() {
             <p className="text-foreground font-semibold mt-3 flex items-center gap-2"><RefreshCw className="h-4 w-4 text-primary" /> Cambiar un alimento (Swap)</p>
             <div className="space-y-2">
               <Step number={1} title="Toca el alimento que queres cambiar" desc="Aparece un boton de swap (intercambio) al lado de cada alimento." />
-              <Step number={2} title="Elegi el reemplazo" desc="La app te muestra alimentos de la misma categoria (proteinas, carbos, grasas). Podes buscar por nombre." />
-              <Step number={3} title="Los gramos se ajustan solos" desc="Al elegir un nuevo alimento, la app calcula automaticamente cuantos gramos necesitas para mantener los mismos macros." />
+              <Step number={2} title="Elegi el reemplazo" desc="La app te muestra solo alimentos equivalentes al de tu plan, sin los que marcaste como alergia. Podes buscar por nombre." />
+              <Step number={3} title="Los gramos se ajustan solos" desc="Al elegir un nuevo alimento, la app calcula automaticamente la porcion para que calorias y macros queden muy cerca de los de tu plan." />
             </div>
 
-            <Tip>Podes cambiar alimentos todas las veces que quieras sin alterar los macros de tu plan. La app recalcula todo automaticamente.</Tip>
+            <Tip>Podes cambiar alimentos todas las veces que quieras. La app siempre compara contra tu plan original, y tu lista de compras se actualiza sola.</Tip>
           </Section>
 
           {/* 4B. CONTENIDO EXTRA */}

@@ -1,3 +1,4 @@
+import { combineRestrictions } from "@/lib/food-database";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { isTrainerUser } from "@/lib/staff-auth";
@@ -87,7 +88,7 @@ export async function POST(request: NextRequest) {
 
     // Generate plans using existing functions
     const emphasis = survey.emphasis || "ninguno";
-    const dietaryRestrictions: string[] = survey.dietary_restrictions || [];
+    const dietaryRestrictions = combineRestrictions(survey.dietary_restrictions, survey.intolerances);
     const userWeight = survey.weight || 70;
     const userSex = (survey.sex || "hombre") as Sex;
     const activityLevel = (survey.activity_level || "moderado") as ActivityLevel;

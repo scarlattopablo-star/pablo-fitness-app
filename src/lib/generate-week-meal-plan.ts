@@ -13,7 +13,7 @@
 // selector y el componente existente lo renderiza sin cambios.
 
 import { generateMealPlan, type MealPlanMeal, type MealFood } from "./generate-meal-plan";
-import { FOOD_DATABASE, calculateFoodMacros, type FoodItem } from "./food-database";
+import { FOOD_DATABASE, calculateSwap, filterFoodsByRestrictions, type FoodItem } from "./food-database";
 
 export type WeekDay =
   | "lunes" | "martes" | "miercoles" | "jueves" | "viernes" | "sabado" | "domingo";
@@ -104,7 +104,8 @@ function swapFood(
   original: MealFood,
   candidateIds: string[],
   dayIndex: number,
-  baseFoodFromOriginal: FoodItem | null
+  baseFoodFromOriginal: FoodItem | null,
+  allowedIds: Set<string>
 ): MealFood {
   if (!baseFoodFromOriginal) return original;
 
@@ -114,26 +115,12 @@ function swapFood(
     const cand = getFoodSafe(candidateIds[idx]);
     if (!cand) continue;
     if (cand.id === baseFoodFromOriginal.id && offset === 0) continue; // forzar cambio en lunes->resto
-    if (!isFoodAllowedFor(cand, baseFoodFromOriginal)) continue;
+    if (!allowedIds.has(cand.id) || !isFoodAllowedFor(cand, baseFoodFromOriginal)) continue;
 
-    // Calcular gramos del reemplazo manteniendo las kcal del original
-    if (cand.calories <= 0) continue;
-    let newGrams = (original.calories / cand.calories) * 100;
-
-    // Pisos minimos por categoria (mismos que en generate-meal-plan)
-    const MIN_GRAMS: Record<string, number> = {
-      protein: 80, carb: 50, fat: 5, dairy: 100, fruit: 50, vegetable: 50, snack: 20,
-    };
-    const min = MIN_GRAMS[cand.category] ?? 20;
-    newGrams = Math.max(min, Math.round(newGrams / 5) * 5);
-
-    const macros = calculateFoodMacros(cand, newGrams);
-    return {
-      name: cand.name,
-      grams: newGrams,
-      unit: cand.unit,
-      ...macros,
-    };
+    // Solo rota si calorias y macros quedan equivalentes con una porcion realista
+    const { equivalent, ...swap } = calculateSwap(baseFoodFromOriginal, original.grams, cand);
+    if (!equivalent) continue;
+    return { name: cand.name, unit: cand.unit, ...swap };
   }
 
   return original;
@@ -190,7 +177,7 @@ function getRotationPool(role: RotationContext): string[] | null {
 }
 
 // Aplica la variacion a un dia completo
-function varyDay(baseDay: DayPlan, dayIndex: number): DayPlan {
+function varyDay(baseDay: DayPlan, dayIndex: number, allowedIds: Set<string>): DayPlan {
   if (dayIndex === 0) return baseDay; // lunes = dia base
 
   const variedMeals: MealPlanMeal[] = baseDay.meals.map(meal => {
@@ -205,7 +192,7 @@ function varyDay(baseDay: DayPlan, dayIndex: number): DayPlan {
       const pool = getRotationPool(role);
       if (!pool) return fd; // categoria no rotamos (ej: aceite, huevos)
 
-      return swapFood(fd, pool, dayIndex, baseFood);
+      return swapFood(fd, pool, dayIndex, baseFood, allowedIds);
     });
 
     // Recalcular totales
@@ -258,14 +245,15 @@ export function generateWeekMealPlan(
   );
 
   // 2) Producir 7 dias variados
+  const allowedIds = new Set(filterFoodsByRestrictions(FOOD_DATABASE, dietaryRestrictions).map(f => f.id));
   const weekMenu: WeekMenu = {
-    lunes:     varyDay(baseDay, 0),
-    martes:    varyDay(baseDay, 1),
-    miercoles: varyDay(baseDay, 2),
-    jueves:    varyDay(baseDay, 3),
-    viernes:   varyDay(baseDay, 4),
-    sabado:    varyDay(baseDay, 5),
-    domingo:   varyDay(baseDay, 6),
+    lunes:     varyDay(baseDay, 0, allowedIds),
+    martes:    varyDay(baseDay, 1, allowedIds),
+    miercoles: varyDay(baseDay, 2, allowedIds),
+    jueves:    varyDay(baseDay, 3, allowedIds),
+    viernes:   varyDay(baseDay, 4, allowedIds),
+    sabado:    varyDay(baseDay, 5, allowedIds),
+    domingo:   varyDay(baseDay, 6, allowedIds),
   };
 
   return { weekMenu, baseDay };

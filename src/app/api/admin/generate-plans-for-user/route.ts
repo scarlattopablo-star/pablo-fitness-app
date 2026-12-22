@@ -7,6 +7,7 @@
 // Fix: si la altura viene <10 (usuario ingreso metros por error), la
 // convierte a cm multiplicando por 100 y la guarda corregida en surveys.
 
+import { combineRestrictions } from "@/lib/food-database";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { generateTrainingPlan } from "@/lib/generate-training-plan";
@@ -164,7 +165,7 @@ export async function POST(request: NextRequest) {
       macros.carbs,
       macros.fats,
       7, 23,
-      survey.dietary_restrictions || [],
+      combineRestrictions(survey.dietary_restrictions, survey.intolerances),
       survey.objective || "",
       survey.nutritional_goal || ""
     );
