@@ -81,9 +81,9 @@ export default function EjerciciosPage() {
               className="glass-card rounded-2xl p-5 text-left hover-glow transition-all group"
             >
               {gif && (
-                <div className="aspect-video rounded-xl bg-card-bg mb-3 overflow-hidden">
+                <div className="aspect-video rounded-xl bg-white mb-3 overflow-hidden">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={gif} alt={exercise.name} className="w-full h-full object-cover" />
+                  <img src={gif} alt={exercise.name} loading="lazy" className="w-full h-full object-contain" />
                 </div>
               )}
               <div className="flex items-start justify-between mb-3">
@@ -132,9 +132,9 @@ export default function EjerciciosPage() {
               const gif = resolveGif(selectedExercise.id);
               if (!gif) return null;
               return (
-                <div className="aspect-video rounded-xl bg-card-bg mb-4 overflow-hidden">
+                <div className="aspect-video rounded-xl bg-white mb-4 overflow-hidden">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={gif} alt={selectedExercise.name} className="w-full h-full object-cover" />
+                  <img src={gif} alt={selectedExercise.name} className="w-full h-full object-contain" />
                 </div>
               );
             })()}
