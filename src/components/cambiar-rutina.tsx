@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Check, Loader2, RefreshCw, Save } from "lucide-react";
 import { supabase } from "@/lib/supabase";
+import ImagenEjercicio from "@/components/imagen-ejercicio";
 import type { TrainingDay } from "@/lib/generate-training-plan";
 import { MODALIDADES, OBJETIVOS, diasPosibles, generarRutina, modalidadDeObjetivo, type Modalidad } from "@/lib/rutina-modalidad";
 
@@ -126,11 +127,12 @@ export default function CambiarRutina({ clientId, survey, diasActuales, onUsar, 
             <div key={i} className="bg-card-bg border border-card-border p-3">
               <p className="font-bold text-sm text-primary">{d.day}</p>
               <p className="text-xs text-muted mb-2">{d.instructions}</p>
-              <ol className="text-sm space-y-1">
+              <ol className="text-sm space-y-2">
                 {d.exercises.map((e, k) => (
-                  <li key={k} className="flex justify-between gap-3">
-                    <span>{k + 1}. {e.name}{e.notes && <span className="block text-xs text-muted">{e.notes}</span>}</span>
-                    <span className="text-xs text-muted text-right shrink-0 max-w-[40%]">{e.rest === "-" ? e.reps : `${e.sets} x ${e.reps}`}</span>
+                  <li key={k} className="flex items-center gap-3">
+                    <ImagenEjercicio id={e.id} nombre={e.name} />
+                    <span className="flex-1 min-w-0">{k + 1}. {e.name}{e.notes && <span className="block text-xs text-muted">{e.notes}</span>}</span>
+                    <span className="text-xs text-muted text-right shrink-0 max-w-[30%]">{e.rest === "-" ? e.reps : `${e.sets} x ${e.reps}`}</span>
                   </li>
                 ))}
               </ol>

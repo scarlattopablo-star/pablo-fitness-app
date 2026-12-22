@@ -24,6 +24,7 @@ import {
 } from "@/components/progress-charts";
 import ZoomableImage from "@/components/zoomable-image";
 import ExerciseGifPicker from "@/components/exercise-gif-picker";
+import ImagenEjercicio from "@/components/imagen-ejercicio";
 import CambiarRutina from "@/components/cambiar-rutina";
 import TrainerRoleToggle from "@/components/trainer-role-toggle";
 
@@ -1174,11 +1175,12 @@ export default function ClienteDetailPage({
                 {day.instructions && (
                   <p className="text-xs text-muted mb-2 italic">{day.instructions}</p>
                 )}
-                <div className="space-y-1">
+                <div className="space-y-2">
                   {(day.exercises || []).map((ex: any, j: number) => (
-                    <div key={j} className="flex items-center justify-between text-sm">
-                      <span>{ex.name}</span>
-                      <span className="text-xs text-muted">
+                    <div key={j} className="flex items-center gap-3 text-sm">
+                      <ImagenEjercicio id={ex.id || ex.exerciseId} nombre={ex.name} />
+                      <span className="flex-1 min-w-0">{ex.name}</span>
+                      <span className="text-xs text-muted text-right max-w-[40%]">
                         {ex.sets}x{ex.reps} {ex.rest && `| ${ex.rest}`}
                       </span>
                     </div>
@@ -1258,14 +1260,12 @@ export default function ClienteDetailPage({
                     return (
                     <div key={exIdx} className="text-sm">
                       <div className="flex flex-wrap sm:flex-nowrap items-center gap-2">
-                      <div className="basis-full sm:basis-0 flex-1 min-w-0 relative">
+                      <ImagenEjercicio id={currentExercise?.id || ex.id} nombre={ex.name} />
+                      <div className="flex-1 min-w-[calc(100%-64px)] sm:min-w-0 relative">
                         <button
                           onClick={() => setExerciseSearch(isActive ? null : { dayIdx, exIdx, query: "" })}
                           className="w-full flex items-center gap-2 bg-card-border/20 rounded px-2 py-1.5 text-xs text-left focus:outline-none focus:ring-1 focus:ring-primary hover:bg-card-border/30 transition-colors"
                         >
-                          {currentExercise && getExerciseGif(currentExercise.id) && (
-                            <img src={getExerciseGif(currentExercise.id)!} className="w-5 h-5 rounded object-cover bg-white/10 flex-shrink-0" />
-                          )}
                           <span className="flex-1 truncate">{ex.name || <span className="text-muted">Seleccionar ejercicio...</span>}</span>
                           {currentMuscleGroup && (
                             <span className="text-[10px] text-muted capitalize flex-shrink-0">{MUSCLE_GROUP_LABELS[currentMuscleGroup]}</span>
@@ -1306,7 +1306,7 @@ export default function ClienteDetailPage({
                                   className="w-full flex items-center gap-2 px-3 py-2 text-left hover:bg-primary/10 text-xs"
                                 >
                                   {getExerciseGif(e.id) && (
-                                    <img src={getExerciseGif(e.id)!} className="w-6 h-6 rounded object-cover bg-white/10 flex-shrink-0" />
+                                    <img src={getExerciseGif(e.id)!} alt="" loading="lazy" className="w-10 h-10 object-contain bg-white flex-shrink-0" />
                                   )}
                                   <span className="flex-1">{e.name}</span>
                                   <span className="text-[10px] text-muted capitalize">{MUSCLE_GROUP_LABELS[e.muscleGroup]}</span>

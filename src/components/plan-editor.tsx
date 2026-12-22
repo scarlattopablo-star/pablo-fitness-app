@@ -9,6 +9,7 @@ import {
 import { EXERCISES } from "@/lib/exercises-data";
 import { FOOD_DATABASE, formatFoodQuantity, findFoodByName, calculateFoodMacros, type FoodItem } from "@/lib/food-database";
 import { supabase } from "@/lib/supabase";
+import ImagenEjercicio from "@/components/imagen-ejercicio";
 import { MODALIDADES, OBJETIVOS, diasPosibles, generarRutina, modalidadDeObjetivo, type Modalidad } from "@/lib/rutina-modalidad";
 import ExerciseGifPicker from "@/components/exercise-gif-picker";
 
@@ -1265,10 +1266,11 @@ export default function PlanEditor({
                 {day.exercises.map((ex, exIdx) => (
                   <div key={exIdx} className="flex flex-col gap-2 bg-card-bg rounded-xl p-3">
                     <div className="flex flex-wrap gap-2 items-center">
+                      <ImagenEjercicio id={ex.exerciseId} nombre={ex.name} className="w-16 h-16" />
                       <select
                         value={ex.exerciseId}
                         onChange={(e) => updateExercise(dayIdx, exIdx, "exerciseId", e.target.value)}
-                        className="flex-1 min-w-[200px] bg-background border border-card-border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-primary"
+                        className="flex-1 min-w-[180px] bg-background border border-card-border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-primary"
                       >
                         <option value="">Seleccionar ejercicio...</option>
                         {EXERCISES.map((exercise) => (
