@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Outfit } from "next/font/google";
+import localFont from "next/font/local";
 import Script from "next/script";
 import "./globals.css";
 import "./tema.css";
@@ -8,16 +8,9 @@ import { CookieBanner } from "@/components/cookie-banner";
 
 const FB_PIXEL_ID = process.env.NEXT_PUBLIC_FB_PIXEL_ID;
 
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-});
-
-const outfit = Outfit({
-  variable: "--font-outfit",
-  subsets: ["latin"],
-  weight: ["400", "600", "700", "800"],
-});
+// Letras guardadas en el proyecto: bajarlas de Google al publicar hacia fallar la publicacion
+const inter = localFont({ src: "../fonts/inter.woff2", weight: "100 900", variable: "--font-inter" });
+const outfit = localFont({ src: "../fonts/outfit.woff2", weight: "100 900", variable: "--font-outfit" });
 
 export const metadata: Metadata = {
   title: "Pablo Scarlatto Entrenamientos | Planes Personalizados",
