@@ -36,10 +36,18 @@ function RegistroForm() {
   const plan = getPlanBySlug(planSlug);
   const price = plan?.prices[duration as keyof typeof plan.prices] || 0;
 
-  // Con codigo de referido se cobra 15% menos (lo aplica create-preference): mostrar ese total
-  const [hasReferral, setHasReferral] = useState(false);
-  useEffect(() => { setHasReferral(!!localStorage.getItem("referralCode")); }, []);
-  const finalPrice = hasReferral ? Math.round(price * 0.85) : price;
+  // Con codigo de referido se cobra 15% menos (lo aplica create-preference): mostrar ese total.
+  // Solo se usa si el servidor confirma que existe, asi lo que se ve es lo que se cobra.
+  const [referralCode, setReferralCode] = useState("");
+  useEffect(() => {
+    const code = localStorage.getItem("referralCode");
+    if (!code) return;
+    fetch(`/api/referral?code=${encodeURIComponent(code)}`)
+      .then((r) => r.json())
+      .then((d) => { if (d.valid) setReferralCode(code); else localStorage.removeItem("referralCode"); })
+      .catch(() => {});
+  }, []);
+  const finalPrice = referralCode ? Math.round(price * 0.85) : price;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -130,8 +138,6 @@ function RegistroForm() {
 
       // 3. Create MercadoPago preference and redirect to payment
       if (plan && price > 0) {
-        const referralCode = localStorage.getItem("referralCode") || "";
-
         const response = await fetch("/api/mercadopago/create-preference", {
           method: "POST",
           headers: { "Content-Type": "application/json" },

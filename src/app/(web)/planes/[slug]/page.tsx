@@ -38,10 +38,13 @@ export default function PlanDetailPage({
   useEffect(() => {
     const code = localStorage.getItem("referralCode");
     if (code) {
-      setReferralCode(code);
-      fetch(`/api/referral?code=${code}`)
+      fetch(`/api/referral?code=${encodeURIComponent(code)}`)
         .then((r) => r.json())
-        .then((d) => { if (d.valid) setReferrerName(d.referrerName); })
+        .then((d) => { 
+          if (!d.valid) return localStorage.removeItem("referralCode");
+          setReferralCode(code);
+          setReferrerName(d.referrerName);
+        })
         .catch(() => {});
     }
   }, []);

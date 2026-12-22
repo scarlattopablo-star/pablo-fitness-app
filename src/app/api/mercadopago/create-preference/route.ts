@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { createClient } from "@supabase/supabase-js";
 import { createPreference } from "@/lib/mercadopago";
 import { enPesos, getCotizacionUsd } from "@/lib/cotizacion";
 import { DURATION_LABELS, PRECIO_INDIVIDUAL, getPlanBySlug } from "@/lib/plans-data";
@@ -10,10 +11,19 @@ function getListPrice(planSlug: string, duration: string): number | null {
   return prices?.[duration as keyof typeof prices] || null;
 }
 
+// Solo vale el codigo de otro alumno que exista: ni inventado ni el propio.
+async function esReferidoValido(code: string, userId: string, email: string): Promise<boolean> {
+  const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!);
+  const { data, error } = await db.from("profiles").select("id, email").eq("referral_code", code).maybeSingle();
+  if (error) throw error;
+  return !!data && data.id !== userId && data.email?.toLowerCase() !== email.trim().toLowerCase();
+}
+
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { planName, planSlug, duration, price, email, name, userId, referralCode } = body;
+    const { planName, planSlug, duration, price, email, name, userId } = body;
+    const referralCode = String(body.referralCode || "").trim().toUpperCase();
 
     if (!planName || !planSlug || !duration || !price || !email) {
       return NextResponse.json(
@@ -26,6 +36,10 @@ export async function POST(request: NextRequest) {
     if (!list || list !== Number(price)) {
       return NextResponse.json({ error: "Precio invalido" }, { status: 400 });
     }
+    // Se rechaza en vez de cobrar el total: el cliente vio un precio con descuento.
+    if (referralCode && !(await esReferidoValido(referralCode, userId || "", String(email)))) {
+      return NextResponse.json({ error: "Codigo de referido invalido" }, { status: 400 });
+    }
     // MercadoPago Uruguay cobra en pesos: el precio en dolares se convierte a la cotizacion del momento.
     // Sin cotizacion no se cobra (cobrar 150 pesos por US$150 seria peor).
     const cotizacion = await getCotizacionUsd();
@@ -37,7 +51,7 @@ export async function POST(request: NextRequest) {
     const durationLabel = DURATION_LABELS[duration] || duration;
     const appUrl = process.env.NEXT_PUBLIC_APP_URL || request.nextUrl.origin;
 
-    // Apply 15% referral discount if valid code
+    // 15% de descuento por referido (codigo ya validado)
     let finalPrice = list;
     if (referralCode) {
       finalPrice = Math.round(finalPrice * 0.85);
