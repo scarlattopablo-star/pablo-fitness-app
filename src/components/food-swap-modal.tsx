@@ -1,14 +1,16 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { X, Search, Loader2, ArrowRight, ChevronDown } from "lucide-react";
+import { X, Search, Loader2, ArrowRight } from "lucide-react";
 import {
   type FoodItem,
   FOOD_DATABASE,
   getFoodById,
   findFoodByName,
-  calculateSwapGrams,
+  calculateSwap,
   calculateFoodMacros,
+  formatFoodQuantity,
+  mealNameToType,
   filterFoodsByRestrictions,
 } from "@/lib/food-database";
 
@@ -20,6 +22,7 @@ interface MealFood {
   protein: number;
   carbs: number;
   fat: number;
+  base?: { id: string; grams: number };
 }
 
 interface FoodSwapModalProps {
@@ -30,62 +33,40 @@ interface FoodSwapModalProps {
   dietaryRestrictions?: string[];
 }
 
-const CATEGORY_LABELS: Record<string, string> = {
-  protein: "Proteinas",
-  carb: "Carbohidratos",
-  fat: "Grasas saludables",
-  dairy: "Lacteos",
-  fruit: "Frutas",
-  vegetable: "Verduras",
-  snack: "Snacks",
-};
-
-const CATEGORY_ORDER = ["protein", "carb", "fat", "dairy", "fruit", "vegetable", "snack"];
-
 export function FoodSwapModal({ mealName, currentFood, onSwap, onClose, dietaryRestrictions = [] }: FoodSwapModalProps) {
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<string | null>(null);
   const [swapping, setSwapping] = useState(false);
-  const [expandedCategory, setExpandedCategory] = useState<string | null>(null);
-  const [showAllCategories, setShowAllCategories] = useState(false);
 
-  const currentDbFood = useMemo(() => findFoodByName(currentFood.name), [currentFood.name]);
-
-  // Base allowed foods filtered by dietary restrictions
-  const allowedFoods = useMemo(
-    () => filterFoodsByRestrictions(FOOD_DATABASE, dietaryRestrictions),
-    [dietaryRestrictions]
+  // Se compara siempre contra lo que indico el plan, aunque ya se haya cambiado antes
+  const planFood = useMemo(
+    () => currentFood.base ? getFoodById(currentFood.base.id) : findFoodByName(currentFood.name),
+    [currentFood]
   );
+  const planGrams = currentFood.base?.grams ?? currentFood.grams;
+  const planMacros = planFood ? calculateFoodMacros(planFood, planGrams) : currentFood;
+  const currentId = findFoodByName(currentFood.name)?.id;
 
-  // Same category foods (excluding current)
-  const sameCategoryFoods = useMemo(() => {
-    if (!currentDbFood) return [];
-    return allowedFoods.filter(f => f.id !== currentDbFood.id && f.category === currentDbFood.category);
-  }, [currentDbFood, allowedFoods]);
+  // Solo se ofrecen los que equivalen de verdad y respetan alergias y dieta
+  const options = useMemo(() => {
+    if (!planFood) return [];
+    const mealType = mealNameToType(mealName);
+    const rank = (f: FoodItem) =>
+      (f.id === planFood.id ? -4 : 0) + (f.mealTypes.includes(mealType) ? 0 : 2) + (f.category === planFood.category ? 0 : 1);
+    return filterFoodsByRestrictions(FOOD_DATABASE, dietaryRestrictions)
+      .filter(f => f.id !== currentId && calculateSwap(planFood, planGrams, f).equivalent)
+      .sort((a, b) => rank(a) - rank(b));
+  }, [planFood, planGrams, currentId, mealName, dietaryRestrictions]);
 
-  // All OTHER category foods (excluding current)
-  const otherFoods = useMemo(() => {
-    if (!currentDbFood) return allowedFoods;
-    return allowedFoods.filter(f => f.id !== currentDbFood.id && f.category !== currentDbFood.category);
-  }, [currentDbFood, allowedFoods]);
-
-  // Filter by search across allowed foods
-  const filteredSearch = useMemo(() => {
-    if (!search.trim()) return [];
-    const q = search.toLowerCase();
-    const all = allowedFoods.filter(f => !currentDbFood || f.id !== currentDbFood.id);
-    return all.filter((f) => f.name.toLowerCase().includes(q) || f.id.includes(q));
-  }, [search, currentDbFood, allowedFoods]);
-
-  const isSearching = search.trim().length > 0;
+  const plain = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const visible = options.filter(f => plain(f.name).includes(plain(search.trim())));
 
   const selectedFood = selected ? getFoodById(selected) : null;
-  const preview = useMemo(() => {
-    if (!selectedFood || !currentDbFood) return null;
-    const grams = calculateSwapGrams(currentDbFood, currentFood.grams, selectedFood);
-    const macros = calculateFoodMacros(selectedFood, grams);
-    return { grams, ...macros };
-  }, [selectedFood, currentDbFood, currentFood.grams]);
+  const preview = selectedFood && planFood ? calculateSwap(planFood, planGrams, selectedFood) : null;
+  const portion = (food: FoodItem, grams: number) =>
+    /^(unidad|rebanada|scoop|cucharada)/.test(food.unit)
+      ? `${formatFoodQuantity(food.name, grams, food.unit)} (${grams} g)`
+      : formatFoodQuantity(food.name, grams, food.unit);
 
   const handleConfirm = async () => {
     if (!selected) return;
@@ -96,8 +77,8 @@ export function FoodSwapModal({ mealName, currentFood, onSwap, onClose, dietaryR
 
   const renderFoodItem = (food: FoodItem) => {
     const isSelected = selected === food.id;
-    const grams = currentDbFood ? calculateSwapGrams(currentDbFood, currentFood.grams, food) : 100;
-    const macros = calculateFoodMacros(food, grams);
+    if (!planFood) return null;
+    const macros = calculateSwap(planFood, planGrams, food);
     return (
       <button
         key={food.id}
@@ -109,8 +90,8 @@ export function FoodSwapModal({ mealName, currentFood, onSwap, onClose, dietaryR
         }`}
       >
         <div className="flex items-center justify-between">
-          <p className="font-medium text-sm">{food.name}</p>
-          <span className="text-xs text-primary font-bold">{grams}g</span>
+          <p className="font-medium text-sm">{portion(food, macros.grams)}</p>
+          {food.id === planFood.id && <span className="text-xs text-primary font-bold shrink-0">El de tu plan</span>}
         </div>
         <div className="flex gap-2 mt-1">
           <span className="text-[10px] text-muted">{macros.calories} kcal</span>
@@ -161,81 +142,27 @@ export function FoodSwapModal({ mealName, currentFood, onSwap, onClose, dietaryR
               className="w-full bg-card-bg border border-card-border rounded-xl pl-9 pr-3 py-2.5 text-sm focus:outline-none focus:border-primary"
             />
           </div>
-          {isSearching ? (
-            <p className="text-[10px] text-muted mt-2">
-              {filteredSearch.length} resultados para &quot;{search}&quot;
+          {options.length > 0 && (
+            <p className="text-xs text-muted mt-2">
+              Estos alimentos equivalen al de tu plan en calorias, proteinas, carbos y grasas. La cantidad ya esta ajustada.
             </p>
-          ) : currentDbFood ? (
-            <div className="mt-2 bg-primary/5 border border-primary/15 rounded-lg px-3 py-2">
-              <p className="text-[11px] text-primary font-medium">
-                {CATEGORY_LABELS[currentDbFood.category] || currentDbFood.category} — {sameCategoryFoods.length} opciones
-              </p>
-              <p className="text-[10px] text-muted">
-                Estos alimentos mantienen tus macros. La cantidad se ajusta automaticamente.
-              </p>
-            </div>
-          ) : null}
+          )}
         </div>
 
         {/* Food list */}
         <div className="flex-1 overflow-y-auto px-4 py-2">
-          {!currentDbFood ? (
+          {!planFood ? (
             <p className="text-sm text-muted text-center py-6">
-              Este alimento no esta en la base de datos. No se puede intercambiar.
+              Este alimento no esta en la base de datos. Escribile a Pablo si queres cambiarlo.
             </p>
-          ) : isSearching ? (
-            // Search results across all categories
-            filteredSearch.length === 0 ? (
-              <p className="text-sm text-muted text-center py-6">
-                No se encontraron alimentos
-              </p>
-            ) : (
-              <div className="space-y-1.5">
-                {filteredSearch.map(renderFoodItem)}
-              </div>
-            )
+          ) : visible.length === 0 ? (
+            <p className="text-sm text-muted text-center py-6">
+              {search.trim()
+                ? "Ese alimento no equivale al de tu plan, no va con tu dieta o no esta en la lista. Consultalo con Pablo."
+                : "No hay un reemplazo equivalente para este alimento. Escribile a Pablo si queres cambiarlo."}
+            </p>
           ) : (
-            // Default: same category list + link to see all
-            <div>
-              <div className="space-y-1.5">
-                {sameCategoryFoods.map(renderFoodItem)}
-              </div>
-              {!showAllCategories && otherFoods.length > 0 && (
-                <button
-                  onClick={() => setShowAllCategories(true)}
-                  className="w-full text-center text-xs text-primary font-medium py-3 mt-2 hover:underline"
-                >
-                  Ver todos los alimentos ({otherFoods.length} mas)
-                </button>
-              )}
-              {showAllCategories && (
-                <div className="mt-3 space-y-2">
-                  {CATEGORY_ORDER.filter(cat => cat !== currentDbFood.category).map(cat => {
-                    const foods = otherFoods.filter(f => f.category === cat);
-                    if (foods.length === 0) return null;
-                    const isOpen = expandedCategory === cat;
-                    return (
-                      <div key={cat}>
-                        <button
-                          onClick={() => setExpandedCategory(isOpen ? null : cat)}
-                          className="w-full flex items-center justify-between py-2 px-1"
-                        >
-                          <span className="text-xs font-bold text-muted uppercase tracking-wider">
-                            {CATEGORY_LABELS[cat] || cat} ({foods.length})
-                          </span>
-                          <ChevronDown className={`h-4 w-4 text-muted transition-transform ${isOpen ? "rotate-180" : ""}`} />
-                        </button>
-                        {isOpen && (
-                          <div className="space-y-1.5 pb-2">
-                            {foods.map(renderFoodItem)}
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
+            <div className="space-y-1.5">{visible.map(renderFoodItem)}</div>
           )}
         </div>
 
@@ -244,11 +171,11 @@ export function FoodSwapModal({ mealName, currentFood, onSwap, onClose, dietaryR
           <div className="p-4 border-t border-card-border shrink-0">
             <div className="bg-card-bg rounded-xl p-3 mb-3">
               <p className="text-xs text-muted mb-1">Vas a comer</p>
-              <p className="font-bold text-sm text-primary">{preview.grams}g de {selectedFood.name}</p>
+              <p className="font-bold text-sm text-primary">{portion(selectedFood, preview.grams)}</p>
               <div className="flex items-center gap-3 mt-2 text-xs">
                 <div className="text-center">
-                  <p className="text-muted">Actual</p>
-                  <p className="font-bold">{currentFood.calories} kcal</p>
+                  <p className="text-muted">Tu plan</p>
+                  <p className="font-bold">{planMacros.calories} kcal</p>
                 </div>
                 <ArrowRight className="h-4 w-4 text-primary shrink-0" />
                 <div className="text-center">
@@ -257,9 +184,9 @@ export function FoodSwapModal({ mealName, currentFood, onSwap, onClose, dietaryR
                 </div>
                 <div className="text-center">
                   <p className="text-muted">Dif.</p>
-                  <p className={`font-bold ${Math.abs(preview.calories - currentFood.calories) > 20 ? "text-warning" : "text-primary"}`}>
-                    {preview.calories - currentFood.calories > 0 ? "+" : ""}
-                    {preview.calories - currentFood.calories}
+                  <p className={`font-bold ${Math.abs(preview.calories - planMacros.calories) > 20 ? "text-warning" : "text-primary"}`}>
+                    {preview.calories - planMacros.calories > 0 ? "+" : ""}
+                    {preview.calories - planMacros.calories}
                   </p>
                 </div>
               </div>
@@ -267,15 +194,15 @@ export function FoodSwapModal({ mealName, currentFood, onSwap, onClose, dietaryR
               <div className="grid grid-cols-3 gap-2 mt-2 pt-2 border-t border-white/5">
                 <div className="text-center">
                   <p className="text-[10px] text-red-400">Proteina</p>
-                  <p className="text-[11px] font-bold">{currentFood.protein}g <span className="text-muted">&rarr;</span> {preview.protein}g</p>
+                  <p className="text-[11px] font-bold">{planMacros.protein}g <span className="text-muted">&rarr;</span> {preview.protein}g</p>
                 </div>
                 <div className="text-center">
                   <p className="text-[10px] text-yellow-400">Carbos</p>
-                  <p className="text-[11px] font-bold">{currentFood.carbs}g <span className="text-muted">&rarr;</span> {preview.carbs}g</p>
+                  <p className="text-[11px] font-bold">{planMacros.carbs}g <span className="text-muted">&rarr;</span> {preview.carbs}g</p>
                 </div>
                 <div className="text-center">
                   <p className="text-[10px] text-blue-400">Grasas</p>
-                  <p className="text-[11px] font-bold">{currentFood.fat}g <span className="text-muted">&rarr;</span> {preview.fat}g</p>
+                  <p className="text-[11px] font-bold">{planMacros.fat}g <span className="text-muted">&rarr;</span> {preview.fat}g</p>
                 </div>
               </div>
             </div>

@@ -20,7 +20,7 @@ const FoodSwapModal = dynamic(() => import("@/components/food-swap-modal").then(
 const NutritionShoppingTab = dynamic(() => import("@/components/nutrition-shopping-tab").then(m => m.NutritionShoppingTab));
 const NutritionBudgetTab = dynamic(() => import("@/components/nutrition-budget-tab").then(m => m.NutritionBudgetTab));
 const NutritionSupplementsTab = dynamic(() => import("@/components/nutrition-supplements-tab").then(m => m.NutritionSupplementsTab));
-import { findFoodByName, calculateFoodMacros, formatFoodQuantity } from "@/lib/food-database";
+import { parseFoodText, combineRestrictions, formatFoodQuantity } from "@/lib/food-database";
 import { PLANS } from "@/lib/plans-data";
 import { ArrowLeft } from "lucide-react";
 // F2: tabs de Compra y Presupuesto
@@ -37,57 +37,7 @@ import type { SupplementRecommendation } from "@/lib/supplement-advisor";
 function enrichMealWithFoodDetails(meal: MealPlanMeal): MealPlanMeal {
   if (meal.foodDetails && meal.foodDetails.length > 0) return meal;
 
-  const foodDetails: MealPlanMeal["foodDetails"] = [];
-  for (const foodStr of meal.foods) {
-    // Try to parse patterns like "150g pollo", "2 Huevo entero", "100g arroz integral"
-    const gramsMatch = foodStr.match(/^(\d+)\s*g\s+(.+)/i);
-    const unitsMatch = foodStr.match(/^(\d+)\s+(.+)/i);
-
-    let name = foodStr;
-    let grams = 100;
-
-    if (gramsMatch) {
-      grams = parseInt(gramsMatch[1]);
-      name = gramsMatch[2];
-    } else if (unitsMatch) {
-      const count = parseFloat(unitsMatch[1]);
-      let rawName = unitsMatch[2];
-      rawName = rawName.replace(/^(rebanadas?|scoops?|cucharadas?|unidad(es)?)\s+/i, "");
-      name = rawName;
-      const tempFood = findFoodByName(name);
-      if (tempFood) {
-        const unitGrams = tempFood.unit.match(/\((\d+)\s*g\)/);
-        if (unitGrams) {
-          grams = Math.round(count * parseInt(unitGrams[1]));
-        }
-      }
-    }
-
-    const dbFood = findFoodByName(name);
-    if (dbFood) {
-      const macros = calculateFoodMacros(dbFood, grams);
-      foodDetails.push({
-        name: dbFood.name,
-        grams,
-        unit: dbFood.unit,
-        calories: macros.calories,
-        protein: macros.protein,
-        carbs: macros.carbs,
-        fat: macros.fat,
-      });
-    } else {
-      // Can't resolve - keep as placeholder without swap capability
-      foodDetails.push({
-        name: foodStr,
-        grams: 0,
-        unit: "g",
-        calories: 0,
-        protein: 0,
-        carbs: 0,
-        fat: 0,
-      });
-    }
-  }
+  const foodDetails: MealPlanMeal["foodDetails"] = meal.foods.map(parseFoodText);
 
   const totals = foodDetails.reduce(
     (acc, f) => ({
@@ -167,7 +117,7 @@ function PlanContent() {
   const [swapTarget, setSwapTarget] = useState<{
     mealIndex: number;
     foodIndex: number;
-    food: { name: string; grams: number; unit: string; calories: number; protein: number; carbs: number; fat: number };
+    food: { name: string; grams: number; unit: string; calories: number; protein: number; carbs: number; fat: number; base?: { id: string; grams: number } };
     mealName: string;
   } | null>(null);
   const [planUpdatedBanner, setPlanUpdatedBanner] = useState(false);
@@ -412,6 +362,7 @@ function PlanContent() {
           mealIndex: swapTarget.mealIndex,
           foodIndex: swapTarget.foodIndex,
           newFoodId,
+          day: weekMenu ? selectedDay : kitesurfMealPlans ? (kiteDayType === "gym" ? "gymDay" : "kitesurfDay") : undefined,
         }),
       });
 
@@ -439,7 +390,7 @@ function PlanContent() {
       // Load all data in parallel
       const [surveyRes, trainingRes, nutritionRes] = await Promise.all([
         supabase.from("surveys")
-          .select("target_calories, protein, carbs, fats, objective, nutritional_goal, training_days, wake_hour, sleep_hour, emphasis, sex, activity_level, tdee, country, city, dietary_restrictions")
+          .select("target_calories, protein, carbs, fats, objective, nutritional_goal, training_days, wake_hour, sleep_hour, emphasis, sex, activity_level, tdee, country, city, dietary_restrictions, intolerances")
           .eq("user_id", user.id).order("created_at", { ascending: false }).limit(1).maybeSingle(),
         supabase.from("training_plans")
           .select("data, plan_approved")
@@ -458,7 +409,7 @@ function PlanContent() {
         setObjective(data.objective || "");
         setNutritionalGoal(data.nutritional_goal || "");
         setTdee(data.tdee || 0);
-        setDietaryRestrictions(data.dietary_restrictions || []);
+        setDietaryRestrictions(combineRestrictions(data.dietary_restrictions, data.intolerances));
         setHasSurvey(true);
         cacheData("survey", data);
       } else {
@@ -548,7 +499,7 @@ function PlanContent() {
           kitesurfDay: { meals: enrichKite, importantNotes: dbNutrition.data.kitesurfDay.importantNotes || [] },
         };
         setKitesurfMealPlans(dual);
-        setMealPlan(dual.gymDay); // default to gym day
+        setMealPlan(kiteDayType === "kitesurf" ? dual.kitesurfDay : dual.gymDay);
         cacheData("nutrition_plan", dual.gymDay);
       } else if (dbNutrition && dbNutrition.data?.meals?.length > 0 && dbNutrition.plan_approved !== false) {
         const enrichedMeals = dbNutrition.data.meals.map((m: MealPlanMeal) => enrichMealWithFoodDetails(m));
@@ -559,7 +510,7 @@ function PlanContent() {
         setMealPlan(mealData);
         cacheData("nutrition_plan", mealData);
       } else if (data) {
-        const generated = generateMealPlan(data.target_calories, data.protein, data.carbs, data.fats, data.wake_hour || 7, data.sleep_hour || 23);
+        const generated = generateMealPlan(data.target_calories, data.protein, data.carbs, data.fats, data.wake_hour || 7, data.sleep_hour || 23, combineRestrictions(data.dietary_restrictions, data.intolerances));
         setMealPlan(generated);
         cacheData("nutrition_plan", generated);
       } else {
@@ -1067,7 +1018,7 @@ function PlanContent() {
                     </div>
                     <ul className="space-y-1.5 mb-3">
                       {hasFoodDetails
-                        ? meal.foodDetails.map((fd: { name: string; grams: number; unit: string; calories: number; protein: number; carbs: number; fat: number }, i: number) => {
+                        ? meal.foodDetails.map((fd: { name: string; grams: number; unit: string; calories: number; protein: number; carbs: number; fat: number; base?: { id: string; grams: number } }, i: number) => {
                             const canSwap = fd.grams > 0 && fd.calories > 0;
                             return (
                               <li key={i} className="text-sm flex items-center gap-2">

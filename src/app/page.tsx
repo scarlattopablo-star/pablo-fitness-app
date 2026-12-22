@@ -81,7 +81,7 @@ const precios = (["1-mes", "3-meses", "6-meses", "1-ano"] as const).map((id) => 
 const PREGUNTAS = [
   { q: "¿Necesito ir a un gimnasio?", a: "No. El plan se arma con lo que tengas: gimnasio completo, unas mancuernas o solo tu cuerpo." },
   { q: "Nunca entrené, ¿sirve igual?", a: "Sí. Arrancás con ejercicios básicos, cada uno con su video, y la carga sube de a poco." },
-  { q: "¿La comida está incluida?", a: "Sí. Recibís un plan con tus calorías y macros, y podés cambiar alimentos sin romperlo." },
+  { q: "¿La comida está incluida?", a: "Sí. Recibís un plan con tus calorías y macros, y podés cambiar un alimento por otro equivalente: la app te ajusta la cantidad." },
   { q: "¿Cómo pago?", a: "Con MercadoPago. Apenas se acredita, tenés acceso a la app." },
 ];
 

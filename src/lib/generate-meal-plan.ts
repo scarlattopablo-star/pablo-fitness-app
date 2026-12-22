@@ -15,7 +15,7 @@
 // - Sin frutos secos: reemplazar frutos secos por semillas (no tree nuts) (FARE Guidelines)
 // - Diabetes: priorizar carbohidratos complejos, bajo IG, más fibra (ADA Standards of Care)
 
-import { FOOD_DATABASE, calculateFoodMacros, getMaxGramsFor, formatFoodQuantity, type FoodItem } from "./food-database";
+import { FOOD_DATABASE, calculateFoodMacros, getMaxGramsFor, formatFoodQuantity, type FoodItem, getMinGramsFor, gramStep, filterFoodsByRestrictions } from "./food-database";
 
 export interface MealFood {
   name: string;
@@ -25,6 +25,8 @@ export interface MealFood {
   protein: number;
   carbs: number;
   fat: number;
+  /** Lo que indico el plan antes de que el alumno lo cambiara */
+  base?: { id: string; grams: number };
 }
 
 export interface MealPlanMeal {
@@ -42,30 +44,22 @@ function getFood(id: string): FoodItem {
   return FOOD_DATABASE.find(f => f.id === id)!;
 }
 
+function roundTo(n: number, step: number): number {
+  return Math.round(Math.round(n / step) * step);
+}
+
 function round5(n: number): number {
   return Math.round(n / 5) * 5;
 }
 
-// Minimum realistic portions per food category (based on sports nutrition guidelines)
-// Sources: ISSA, NIDDK, sports nutrition standards (20-40g protein per meal = 80-130g meat)
-const MIN_GRAMS: Record<string, number> = {
-  protein: 80,    // 80g minimum for meat/fish/poultry (yields ~20g protein)
-  carb: 50,       // 50g minimum for rice/pasta/potato
-  fat: 5,         // 5g minimum for oils (1 cucharadita)
-  dairy: 100,     // 100g minimum for yogurt/milk/cheese
-  fruit: 50,      // 50g minimum for fruits
-  vegetable: 50,  // 50g minimum for vegetables
-  snack: 20,      // 20g minimum for snacks
-};
-
 function buildFood(foodId: string, grams: number): MealFood {
   const food = getFood(foodId);
-  const minGrams = MIN_GRAMS[food.category] || 20;
+  const minGrams = getMinGramsFor(food);
   const maxGrams = getMaxGramsFor(food);
   // Cap a la porcion maxima realista — evita disparates como 190g de avena en una comida.
   // Si el target requiere mas, el algoritmo de la comida llena con un alimento secundario
   // (banana, otro carb, otra fuente de proteina, etc.) usando remaining().
-  const g = Math.max(minGrams, Math.min(maxGrams, round5(grams)));
+  const g = Math.max(minGrams, Math.min(maxGrams, roundTo(grams, Math.max(5, gramStep(food)))));
   const macros = calculateFoodMacros(food, g);
   return { name: food.name, grams: g, unit: food.unit, ...macros };
 }
@@ -126,6 +120,8 @@ interface RestrictionFlags {
   lactoseFree: boolean;
   nutFree: boolean;
   diabetes: boolean;
+  eggFree: boolean;
+  soyFree: boolean;
 }
 
 function parseRestrictions(restrictions: string[]): RestrictionFlags {
@@ -137,20 +133,22 @@ function parseRestrictions(restrictions: string[]): RestrictionFlags {
     lactoseFree: r.some(s => s.includes("lactosa")),
     nutFree: r.some(s => s.includes("frutos secos")),
     diabetes: r.some(s => s.includes("diabetes")),
+    eggFree: r.some(s => s.includes("huevo")),
+    soyFree: r.some(s => s.includes("soja")),
   };
 }
 
 // Protein sources by restriction
 // AND Position Paper: legumes + tofu provide complete amino acid profiles when combined
 function getProteinMain(flags: RestrictionFlags): string {
-  if (flags.vegan) return "tofu";            // Tofu firme: 17g protein/100g
-  if (flags.vegetarian) return "huevo-entero"; // Eggs: complete protein
+  if (flags.vegan) return flags.soyFree ? "lentejas" : "tofu";
+  if (flags.vegetarian) return !flags.eggFree ? "huevo-entero" : flags.soyFree ? "lentejas" : "tofu";
   return "pollo-pechuga";                      // Default: chicken breast
 }
 
 function getProteinAlt(flags: RestrictionFlags): string {
   if (flags.vegan) return "lentejas";          // Lentejas: 9g protein/100g + iron
-  if (flags.vegetarian) return "tofu";
+  if (flags.vegetarian) return flags.soyFree ? "garbanzos" : "tofu";
   return "merluza";
 }
 
@@ -177,12 +175,12 @@ function getBreakfastCarb(flags: RestrictionFlags): string {
 
 // Dairy alternatives (NIH/NIDDK: lactose-free or plant-based fortified alternatives)
 function getDairy(flags: RestrictionFlags): string {
-  if (flags.vegan || flags.lactoseFree) return "tofu"; // Calcium-set tofu (AND)
+  if (flags.vegan || flags.lactoseFree) return flags.soyFree ? "garbanzos" : "tofu"; // Calcium-set tofu (AND)
   return "yogurt-descremado";
 }
 
 function getCottage(flags: RestrictionFlags): string {
-  if (flags.vegan || flags.lactoseFree) return "tofu";
+  if (flags.vegan || flags.lactoseFree) return flags.soyFree ? "garbanzos" : "tofu";
   return "queso-cottage";
 }
 
@@ -199,7 +197,7 @@ function getButterFat(flags: RestrictionFlags): string {
 
 // Whey protein (dairy-derived)
 function getProteinShake(flags: RestrictionFlags): string {
-  if (flags.vegan || flags.lactoseFree) return "tofu"; // Plant protein
+  if (flags.vegan || flags.lactoseFree) return flags.soyFree ? "garbanzos" : "tofu"; // Plant protein
   return "whey-protein";
 }
 
@@ -267,7 +265,9 @@ export function generateMealPlan(
 
   // === MEAL 1: DESAYUNO ===
   const t0 = targets[0];
-  const breakfastProteinId = flags.vegan ? "tofu" : "huevo-entero";
+  const allowedIds = new Set(filterFoodsByRestrictions(FOOD_DATABASE, dietaryRestrictions).map(f => f.id));
+  const breakfastProteinId = ["huevo-entero", "tofu", "queso-cottage", "jamon-pavo", "porotos-negros"]
+    .find(id => allowedIds.has(id))!;
   const desayunoFoods: MealFood[] = [];
 
   if (breakfastProteinId === "huevo-entero") {
@@ -275,7 +275,7 @@ export function generateMealPlan(
     desayunoFoods.push(buildFoodByUnit("huevo-entero", numEggs, 50));
   } else {
     // Vegan: tofu scramble (AND Position Paper: tofu breakfast)
-    desayunoFoods.push(buildFood("tofu", gramsFor(getFood("tofu"), t0.p, "protein")));
+    desayunoFoods.push(buildFood(breakfastProteinId, gramsFor(getFood(breakfastProteinId), t0.p, "protein")));
   }
 
   const breakfastCarbId = getBreakfastCarb(flags);
@@ -308,7 +308,7 @@ export function generateMealPlan(
   // === MEAL 2: COMIDA 2 - Snack ===
   const t1 = targets[1];
   const dairyId = getDairy(flags);
-  const snack1Foods: MealFood[] = [buildFood(dairyId, dairyId === "tofu" ? gramsFor(getFood("tofu"), t1.p, "protein") : 200)];
+  const snack1Foods: MealFood[] = [buildFood(dairyId, getFood(dairyId).category === "dairy" ? 200 : gramsFor(getFood(dairyId), t1.p, "protein"))];
   const r1 = remaining(t1, snack1Foods);
   if (r1.c > 5) {
     const carbId = flags.glutenFree ? "galleta-arroz" : "avena";
@@ -409,7 +409,8 @@ export function generateMealPlan(
   if (flags.vegan && altProteinId === "lentejas" && cenaFoods.length <= 3) {
     const r4extra = remaining(t4, cenaFoods);
     if (r4extra.p > 10) {
-      cenaFoods.push(buildFood("tofu", gramsFor(getFood("tofu"), r4extra.p, "protein")));
+      const extraId = flags.soyFree ? "garbanzos" : "tofu";
+      cenaFoods.push(buildFood(extraId, gramsFor(getFood(extraId), r4extra.p, "protein")));
     }
   }
 

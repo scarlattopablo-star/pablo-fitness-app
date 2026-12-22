@@ -1,3 +1,4 @@
+import { combineRestrictions } from "@/lib/food-database";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { generateTrainingPlan } from "@/lib/generate-training-plan";
@@ -30,7 +31,7 @@ export async function POST(request: NextRequest) {
     // Fetch ALL users who have a survey (regardless of subscription status)
     let surveyQuery = supabase
       .from("surveys")
-      .select("user_id, target_calories, protein, carbs, fats, objective, nutritional_goal, training_days, wake_hour, sleep_hour, emphasis, dietary_restrictions, weight, height, age, sex, activity_level")
+      .select("user_id, target_calories, protein, carbs, fats, objective, nutritional_goal, training_days, wake_hour, sleep_hour, emphasis, dietary_restrictions, intolerances, weight, height, age, sex, activity_level")
       .order("created_at", { ascending: false });
 
     if (targetUserIds && targetUserIds.length > 0) {
@@ -84,7 +85,7 @@ export async function POST(request: NextRequest) {
         const wakeHour = Number(survey.wake_hour) || 7;
         const sleepHour = Number(survey.sleep_hour) || 23;
         const emphasis = String(survey.emphasis || "ninguno");
-        const dietaryRestrictions: string[] = (survey.dietary_restrictions as string[]) || [];
+        const dietaryRestrictions = combineRestrictions(survey.dietary_restrictions as string[], survey.intolerances as string[]);
         const userWeight = Number(survey.weight) || 70;
         const userSex = String(survey.sex || "hombre") as Sex;
         const activityLevel = String(survey.activity_level || "moderado") as ActivityLevel;
