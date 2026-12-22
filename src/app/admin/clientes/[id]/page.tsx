@@ -24,6 +24,7 @@ import {
 } from "@/components/progress-charts";
 import ZoomableImage from "@/components/zoomable-image";
 import ExerciseGifPicker from "@/components/exercise-gif-picker";
+import CambiarRutina from "@/components/cambiar-rutina";
 import TrainerRoleToggle from "@/components/trainer-role-toggle";
 
 interface ClientData {
@@ -197,6 +198,7 @@ export default function ClienteDetailPage({
   const [savingProfile, setSavingProfile] = useState(false);
   const [profileSaved, setProfileSaved] = useState(false);
   const [changingObjective, setChangingObjective] = useState(false);
+  const [cambiandoRutina, setCambiandoRutina] = useState(false);
   const [newObjective, setNewObjective] = useState("");
   const [regenerating, setRegenerating] = useState(false);
   const [regenerateMsg, setRegenerateMsg] = useState("");
@@ -784,6 +786,14 @@ export default function ClienteDetailPage({
             >
               <Edit className="h-4 w-4" /> Crear/Editar Plan
             </Link>
+            <button
+              type="button"
+              onClick={() => setCambiandoRutina(!cambiandoRutina)}
+              aria-expanded={cambiandoRutina}
+              className="inline-flex items-center gap-2 gradient-primary text-black font-semibold text-sm px-4 py-2 rounded-xl hover:opacity-90 transition-opacity"
+            >
+              <RefreshCw className="h-4 w-4" /> Cambiar rutina
+            </button>
             <Link
               href={`/admin/clientes/${id}/entrenar`}
               className="inline-flex items-center gap-2 bg-emerald-500/10 text-emerald-400 font-semibold text-sm px-4 py-2 rounded-xl hover:bg-emerald-500/20 transition-colors"
@@ -910,6 +920,16 @@ export default function ClienteDetailPage({
           )}
         </div>
       </div>
+
+      {cambiandoRutina && (
+        <CambiarRutina
+          clientId={id}
+          survey={survey}
+          diasActuales={trainingDays.length}
+          onGuardada={(days) => { setTrainingPlan({ ...(trainingPlan || {}), data: { days }, plan_approved: true }); setEditingTraining(false); }}
+          onCerrar={() => setCambiandoRutina(false)}
+        />
+      )}
 
       {survey ? (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">

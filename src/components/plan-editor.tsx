@@ -9,7 +9,7 @@ import {
 import { EXERCISES } from "@/lib/exercises-data";
 import { FOOD_DATABASE, formatFoodQuantity, findFoodByName, calculateFoodMacros, type FoodItem } from "@/lib/food-database";
 import { supabase } from "@/lib/supabase";
-import { generateTrainingPlan } from "@/lib/generate-training-plan";
+import { MODALIDADES, OBJETIVOS, diasPosibles, generarRutina, modalidadDeObjetivo, type Modalidad } from "@/lib/rutina-modalidad";
 import ExerciseGifPicker from "@/components/exercise-gif-picker";
 
 interface TrainingExercise {
@@ -461,18 +461,6 @@ const DAYS = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "
 
 const EMPTY_MEAL: Meal = { name: "", time: "", foods: [{ ...EMPTY_EDITOR_FOOD }] };
 
-const OBJECTIVE_OPTIONS = [
-  { value: "ganancia-muscular", label: "Ganancia Muscular" },
-  { value: "quema-grasa", label: "Quema Grasa" },
-  { value: "tonificacion", label: "Tonificación" },
-  { value: "fuerza-funcional", label: "Fuerza Funcional" },
-  { value: "principiante-total", label: "Principiante Total" },
-  { value: "recomposicion-corporal", label: "Recomposición Corporal" },
-  { value: "rendimiento-deportivo", label: "Rendimiento Deportivo" },
-  { value: "post-parto", label: "Post-Parto" },
-  { value: "entrenamiento-casa", label: "Entrenamiento en Casa" },
-];
-
 const EMPHASIS_OPTIONS = [
   { value: "ninguno", label: "Equilibrado", desc: "Todas las zonas por igual" },
   { value: "pecho", label: "Pecho", desc: "Pecho y brazos" },
@@ -533,6 +521,7 @@ export default function PlanEditor({
 
   // Plan generation config (loaded from survey)
   const [objective, setObjective] = useState("ganancia-muscular");
+  const [modalidad, setModalidad] = useState<Modalidad>("gimnasio");
   const [emphasis, setEmphasis] = useState("ninguno");
   const [clientWeight, setClientWeight] = useState(70);
   const [clientSex, setClientSex] = useState("hombre");
@@ -678,7 +667,8 @@ export default function PlanEditor({
             nutritionData = plans.nutritionPlan;
             // Load survey config for plan generation
             if (plans.survey) {
-              if (plans.survey.objective) setObjective(plans.survey.objective);
+              setModalidad(modalidadDeObjetivo(plans.survey.objective));
+              if (OBJETIVOS.some(o => o.value === plans.survey.objective)) setObjective(plans.survey.objective);
               if (plans.survey.emphasis) setEmphasis(plans.survey.emphasis);
               if (plans.survey.weight) setClientWeight(Number(plans.survey.weight));
               if (plans.survey.sex) setClientSex(plans.survey.sex);
@@ -934,7 +924,10 @@ export default function PlanEditor({
     setRegenerating(true);
     try {
       const numDays = trainingDays.length || 5;
-      const generated = generateTrainingPlan(numDays, objective, emphasis, clientWeight, clientSex, clientActivityLevel);
+      const generated = generarRutina({
+        modalidad, objetivo: objective, dias: numDays, enfasis: emphasis,
+        peso: clientWeight, sexo: clientSex, actividad: clientActivityLevel,
+      });
       // Map generated format (id) to editor format (exerciseId).
       // Ya NO pegamos el texto largo del metodo en `notes` — lo guardamos como
       // `method` para que Pablo elija desde el dropdown. El cliente solo ve un
@@ -948,7 +941,7 @@ export default function PlanEditor({
           sets: ex.sets,
           reps: ex.reps,
           rest: ex.rest,
-          notes: "", // <-- dejar vacio; Pablo escribe lo que quiera
+          notes: ex.method ? "" : ex.notes || "", // solo aclaraciones cortas, nunca el texto del metodo
           method: ex.method && ex.method !== "standard" ? ex.method : "",
         })),
       }));
@@ -1201,13 +1194,27 @@ export default function PlanEditor({
             <p className="font-bold text-primary text-sm mb-3">CONFIGURACION DEL PLAN</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
               <div>
+                <label htmlFor="modalidad" className="text-xs text-muted mb-1 block">Dónde y cómo entrena</label>
+                <select
+                  id="modalidad"
+                  value={modalidad}
+                  onChange={(e) => setModalidad(e.target.value as Modalidad)}
+                  className="w-full bg-background border border-card-border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-primary"
+                >
+                  {MODALIDADES.map(m => (
+                    <option key={m.value} value={m.value}>{m.label}</option>
+                  ))}
+                </select>
+              </div>
+              {modalidad !== "kitesurf" && (<>
+              <div>
                 <label className="text-xs text-muted mb-1 block">Objetivo</label>
                 <select
                   value={objective}
                   onChange={(e) => setObjective(e.target.value)}
                   className="w-full bg-background border border-card-border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-primary"
                 >
-                  {OBJECTIVE_OPTIONS.map(o => (
+                  {OBJETIVOS.map(o => (
                     <option key={o.value} value={o.value}>{o.label}</option>
                   ))}
                 </select>
@@ -1224,6 +1231,7 @@ export default function PlanEditor({
                   ))}
                 </select>
               </div>
+              </>)}
             </div>
             <button
               onClick={handleRegenerate}
@@ -1235,7 +1243,7 @@ export default function PlanEditor({
                 : <><RefreshCw className="h-4 w-4" /> Regenerar Entrenamiento</>
               }
             </button>
-            <p className="text-xs text-muted mt-2 text-center">Regenera todos los ejercicios segun el objetivo y enfasis. Podes ajustar manualmente despues.</p>
+            <p className="text-xs text-muted mt-2 text-center">Arma una rutina nueva de {Math.min(Math.max(trainingDays.length, 3), Math.max(...diasPosibles(modalidad, objective)))} días para ese lugar y objetivo. No se guarda hasta que toques Guardar.</p>
           </div>
 
           {trainingDays.map((day, dayIdx) => (

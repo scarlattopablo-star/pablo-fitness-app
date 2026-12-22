@@ -112,7 +112,7 @@ const TIME_BASED_IDS = new Set([
   "plancha", "plancha-lateral", "hollow-hold", "wall-sit", "handstand-wall",
 ]);
 
-function estimateSessionCalories(exercises: TrainingExercise[], weightKg: number): number {
+export function estimateSessionCalories(exercises: TrainingExercise[], weightKg: number): number {
   // MET values from Compendium of Physical Activities (Ainsworth 2011)
   const MET_STRENGTH = 6.0;  // Resistance training, vigorous (code 02054)
   const MET_CARDIO = 8.0;    // Vigorous calisthenics/HIIT (code 02050)
@@ -953,6 +953,10 @@ export function generateTrainingPlan(
   if (sex === "hombre") {
     // Hip-thrust only for women
     GYM_EXERCISES.piernas.compound = GYM_EXERCISES.piernas.compound.filter(e => e.id !== "hip-thrust");
+    // Vuelve a sumar dominadas si antes se genero un plan de mujer en la misma sesion
+    if (!GYM_EXERCISES.espalda.compound.some(e => e.id === "dominadas")) {
+      GYM_EXERCISES.espalda.compound.push({ id: "dominadas", name: "Dominadas" });
+    }
   } else {
     // Ensure hip-thrust is in the pool for women
     if (!GYM_EXERCISES.piernas.compound.some(e => e.id === "hip-thrust")) {

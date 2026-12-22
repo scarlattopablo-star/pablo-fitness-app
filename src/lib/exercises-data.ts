@@ -826,6 +826,20 @@ export const EXERCISES: Exercise[] = [
     videoUrl: 'SEARCH',
   },
   {
+    id: 'zancadas-mancuerna',
+    name: 'Zancadas con Mancuerna',
+    muscleGroup: 'piernas',
+    description: 'Zancadas con una mancuerna en cada mano. Trabaja cuádriceps y glúteos con más carga.',
+    steps: [
+      'De pie, con una mancuerna en cada mano y los brazos al costado del cuerpo',
+      'Dar un paso largo hacia adelante',
+      'Bajar hasta que las dos rodillas queden cerca de los 90 grados',
+      'Empujar con el talón de adelante para volver a la posición inicial',
+      'Mantener el torso derecho durante todo el movimiento',
+    ],
+    videoUrl: 'SEARCH',
+  },
+  {
     id: 'zancadas-atras',
     name: 'Zancadas Inversas',
     muscleGroup: 'piernas',
