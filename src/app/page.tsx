@@ -141,7 +141,7 @@ export default function HomePage() {
           <h2>20 años cambiando vidas</h2>
           <p>
             Pablo preparó atletas para competir y también se subió él al escenario. Con esa misma exigencia acompañó a
-            muchísima gente común a lograr cambios que la hicieron feliz. Hoy pone toda esa experiencia en tu plan.
+            muchísimas personas a lograr cambios que las hicieron felices. Hoy pone toda esa experiencia en tu plan.
           </p>
           <ul>
             {TRAYECTORIA.map((x) => (
@@ -167,7 +167,7 @@ export default function HomePage() {
       </section>
 
       <section id="resultados" className={`${s.wrap} ${s.section} ${s.black}`}>
-        <h2>Resultados de gente común</h2>
+        <h2>Ellos ya lo lograron</h2>
         <div className={s.results}>
           {RESULTADOS.map((r) => (
             <figure key={r.src}>
