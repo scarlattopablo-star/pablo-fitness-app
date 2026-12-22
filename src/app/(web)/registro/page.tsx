@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, Suspense } from "react";
+import { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Dumbbell, Eye, EyeOff } from "lucide-react";
 import { RatLoader } from "@/components/rat-loader";
+import { TotalEnPesos } from "@/components/total-en-pesos";
 import { supabase } from "@/lib/supabase";
 import { getPlanBySlug, DURATION_LABELS, formatPrice } from "@/lib/plans-data";
 
@@ -24,6 +25,7 @@ function RegistroForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [paymentFailed, setPaymentFailed] = useState(false);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [acceptedPrivacy, setAcceptedPrivacy] = useState(false);
   const [acceptedComms, setAcceptedComms] = useState(false);
@@ -33,6 +35,11 @@ function RegistroForm() {
   const duration = searchParams.get("duration") || "3-meses";
   const plan = getPlanBySlug(planSlug);
   const price = plan?.prices[duration as keyof typeof plan.prices] || 0;
+
+  // Con codigo de referido se cobra 15% menos (lo aplica create-preference): mostrar ese total
+  const [hasReferral, setHasReferral] = useState(false);
+  useEffect(() => { setHasReferral(!!localStorage.getItem("referralCode")); }, []);
+  const finalPrice = hasReferral ? Math.round(price * 0.85) : price;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -147,6 +154,10 @@ function RegistroForm() {
           window.location.href = data.init_point;
           return;
         }
+
+        // Sin link de pago no hay compra: nunca mandar a /compra-exitosa.
+        setPaymentFailed(true);
+        return;
       }
 
       // If no plan selected or free, show success then redirect to dashboard
@@ -158,12 +169,30 @@ function RegistroForm() {
     }
   };
 
+  if (paymentFailed && plan) {
+    const waUrl = "https://wa.me/59897336318?text=" +
+      encodeURIComponent(`Hola Pablo, creé mi cuenta y quiero pagar el plan ${plan.name} (${DURATION_LABELS[duration]})`);
+    return (
+      <main className="min-h-screen flex items-center justify-center px-4 py-10">
+        <div className="glass-card rounded-2xl p-6 w-full max-w-md text-center">
+          <h1 className="text-2xl font-black mb-3">Tu cuenta está creada, falta el pago</h1>
+          <p className="text-muted mb-6">
+            No pudimos abrir MercadoPago y no se te cobró nada. Escribile a Pablo y coordinan el pago.
+          </p>
+          <a href={waUrl} target="_blank" rel="noopener noreferrer" className="block gradient-primary text-black font-bold py-3 rounded-xl">
+            Escribile a Pablo
+          </a>
+        </div>
+      </main>
+    );
+  }
+
   return (
     <main className="min-h-screen flex items-center justify-center px-4 py-10">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <Link href="/" className="inline-flex items-center gap-2 mb-6">
-            <img src="/logo-pablo.jpg" alt="Pablo Scarlatto" className="h-36 w-auto" style={{ filter: "invert(1)", mixBlendMode: "screen" }} />
+            <img src="/images/landing/logo-negro.webp" alt="Pablo Scarlatto" width={720} height={295} className="w-60 h-auto" />
           </Link>
           <h1 className="text-2xl font-black">Crear Cuenta</h1>
           <p className="text-muted text-sm mt-2">Registrate para acceder a tu plan</p>
@@ -175,7 +204,7 @@ function RegistroForm() {
               <p className="text-sm text-muted">Plan seleccionado</p>
               <p className="font-bold">{plan.name} - {DURATION_LABELS[duration]}</p>
             </div>
-            <span className="text-primary font-bold text-lg">${formatPrice(price)}</span>
+            <span className="text-primary font-bold text-lg">{price ? formatPrice(finalPrice, plan.currency) : "A consultar"}</span>
           </div>
         )}
 
@@ -296,12 +325,12 @@ function RegistroForm() {
             disabled={loading || !acceptedTerms || !acceptedPrivacy || !acceptedComms}
             className="w-full gradient-primary text-black font-bold py-3 rounded-xl hover:opacity-90 transition-opacity disabled:opacity-50"
           >
-            {loading ? "Procesando..." : plan ? `Crear Cuenta y Pagar $${formatPrice(price)}` : "Crear Cuenta"}
+            {loading ? "Procesando..." : plan && price ? `Crear Cuenta y Pagar ${formatPrice(finalPrice, plan.currency)}` : "Crear Cuenta"}
           </button>
 
-          <p className="text-xs text-muted text-center">
-            {plan ? "Serás redirigido a MercadoPago para completar el pago" : ""}
-          </p>
+          {plan && price > 0 && (plan.currency === "UYU"
+            ? <p className="text-xs text-muted text-center">Vas a MercadoPago para completar el pago.</p>
+            : <TotalEnPesos usd={finalPrice} className="text-sm text-center" />)}
         </form>
 
         <p className="text-center text-sm text-muted mt-6">

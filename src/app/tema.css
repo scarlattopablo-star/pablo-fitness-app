@@ -1,0 +1,77 @@
+/* Estilo rojo de la web publica. Redefine los colores y las clases compartidas
+   (glass-card, gradient-primary, etc.) solo dentro de .tema: el panel de alumnos y el admin no cambian. */
+.tema {
+  --red: #e8392c;
+  --ink: #141110;
+  --yellow: #ffd23c;
+  --slab: var(--font-alfa), Rockwell, Georgia, serif;
+
+  --background: #fff;
+  --foreground: var(--ink);
+  --primary: #c2271b;
+  --primary-dark: #9c1d13;
+  --primary-light: var(--red);
+  --card-bg: #fff;
+  --card-border: var(--ink);
+  --muted: #574f4b;
+  --danger: #b3190e;
+  --warning: #7a5200;
+  --accent: #7a5200;
+
+  --text-xs: 14px;
+  --text-sm: 16px;
+  --text-base: 18px;
+  --text-lg: 20px;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+  --radius-2xl: 0;
+  --radius-3xl: 0;
+
+  flex: 1;
+  background: #fff;
+  color: var(--ink);
+  font: 400 18px/1.45 var(--font-zilla), Georgia, serif;
+  overflow-wrap: break-word;
+}
+.tema h1, .tema h2, .tema h3 { font-family: var(--slab); font-weight: 400; letter-spacing: 0; line-height: 1.08; text-wrap: balance; }
+.tema button, .tema input, .tema select, .tema textarea { font-family: inherit; }
+.tema :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.tema [class*="text-[9px]"], .tema [class*="text-[10px]"], .tema [class*="text-[11px]"] { font-size: 13px; }
+
+/* Texto que el diseño oscuro fijaba en blanco */
+.tema .text-white, .tema .hover\:text-white:hover { color: var(--ink); }
+.tema .bg-black\/40 .text-white { color: #fff; }
+.tema .text-emerald-400 { color: #0b6b43; }
+.tema .text-yellow-400, .tema .text-amber-400 { color: #7a5200; }
+.tema .text-red-400 { color: var(--danger); }
+.tema .text-gradient { background: none; color: var(--primary); -webkit-text-fill-color: currentColor; }
+
+/* Tarjetas, bordes y campos */
+.tema .glass-card, .tema .card-premium { background: #fff; border: 3px solid var(--ink); box-shadow: none; backdrop-filter: none; }
+.tema .card-premium:hover { transform: none; }
+.tema .border { border-width: 2px; }
+.tema .bg-card-border { background: #14111026; }
+.tema input::placeholder, .tema textarea::placeholder { color: #756c67; }
+.tema input[type="checkbox"] { flex: none; width: 20px; height: 20px; accent-color: var(--ink); }
+/* Opcion elegida */
+.tema .border-primary.bg-primary\/5, .tema .border-primary.bg-primary\/10 { background: var(--yellow); border-color: var(--ink); --primary: var(--ink); --muted: var(--ink); }
+
+/* Botones e insignias */
+.tema .gradient-primary, .tema .btn-shimmer { background: var(--ink); color: #fff; animation: none; font-weight: 600; }
+.tema .gradient-primary .text-black, .tema .gradient-primary.text-black { color: #fff; }
+.tema a.gradient-primary:hover, .tema button.gradient-primary:hover:enabled, .tema a.btn-shimmer:hover, .tema button.btn-shimmer:hover:enabled { background: var(--yellow); color: var(--ink); opacity: 1; }
+.tema .badge-gold, .tema .badge-primary { background: var(--yellow); border: 0; border-radius: 0; color: var(--ink); font-size: 14px; letter-spacing: 0; }
+
+/* Pantallas de afiche: fondo rojo entero (ingreso, registro, avisos). Las tarjetas siguen blancas. */
+.tema .min-h-screen.items-center.justify-center, .tema .afiche { background: var(--red); --primary: var(--ink); --muted: var(--ink); --danger: var(--ink); --accent: var(--ink); }
+.tema .items-center.justify-center .glass-card, .tema .afiche .glass-card, .tema .afiche .card-premium { --primary: #c2271b; --muted: #574f4b; --danger: #b3190e; --accent: #7a5200; }
+
+/* Barra superior de la encuesta y del manual */
+.tema .glass-card.sticky.top-0 { background: var(--red); border-width: 0 0 4px; --primary: var(--ink); --muted: var(--ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  .tema *, .tema *::before, .tema *::after { transition: none; }
+}
+.tema .card-premium h3.text-lg { font-size: 17px; }

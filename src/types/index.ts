@@ -56,7 +56,7 @@ export interface Plan {
   icon: string;
   color: string;
   prices: Record<Duration, number>;
-  couplePrices: Record<Duration, number>;
+  currency?: 'USD' | 'UYU'; // sin definir = USD
   isCouple?: boolean;
 }
 

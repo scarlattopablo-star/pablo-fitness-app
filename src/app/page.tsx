@@ -1,14 +1,11 @@
 import type { Viewport } from "next";
 import Link from "next/link";
-import { Alfa_Slab_One, Zilla_Slab } from "next/font/google";
 import WhatsAppButton from "@/components/whatsapp-button";
 import { LanguageSelector } from "@/components/language-selector";
+import { fuentesWeb } from "@/lib/fuentes-web";
 import { TrackLink } from "@/components/track-link";
-import { PLANS, DURATION_LABELS, getDiscountPercentage } from "@/lib/plans-data";
+import { PLANS, DURATION_LABELS, DURATION_MONTHS, formatPrice, getDiscountPercentage } from "@/lib/plans-data";
 import s from "./landing.module.css";
-
-const alfa = Alfa_Slab_One({ variable: "--font-alfa", subsets: ["latin"], weight: "400" });
-const zilla = Zilla_Slab({ variable: "--font-zilla", subsets: ["latin"], weight: ["400", "600"] });
 
 export const viewport: Viewport = { themeColor: "#e8392c" };
 
@@ -73,12 +70,11 @@ const objetivos = Object.entries(OBJETIVOS).flatMap(([slug, desc]) => {
 
 // Todos los planes individuales comparten precio: se toma uno como referencia
 const individual = PLANS.find((p) => p.slug === "quema-grasa")!;
-const miles = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, ".");
-const precios = ([["1-mes", 1], ["3-meses", 3], ["6-meses", 6], ["1-ano", 12]] as const).map(([id, meses]) => ({
+const precios = (["1-mes", "3-meses", "6-meses", "1-ano"] as const).map((id) => ({
   id,
   label: DURATION_LABELS[id],
-  mensual: miles(individual.prices[id] / meses),
-  total: miles(individual.prices[id]),
+  mensual: formatPrice(individual.prices[id] / DURATION_MONTHS[id]),
+  total: formatPrice(individual.prices[id]),
   descuento: getDiscountPercentage(id),
 }));
 
@@ -91,7 +87,7 @@ const PREGUNTAS = [
 
 export default function HomePage() {
   return (
-    <main className={`${s.page} ${alfa.variable} ${zilla.variable}`}>
+    <main className={`${s.page} ${fuentesWeb}`}>
       <a href="#contenido" className={s.skip}>Saltar al contenido</a>
 
       <header className={s.hero}>
@@ -214,15 +210,15 @@ export default function HomePage() {
           {precios.map((p) => (
             <li key={p.id}>
               <h3>{p.label}</h3>
-              <b>${p.mensual}</b>
+              <b>{p.mensual}</b>
               <span>por mes</span>
               <hr />
-              <span>Total ${p.total}</span>
+              <span>Total {p.total}</span>
               <span>{p.descuento ? `${p.descuento}% menos` : "Ideal para probar"}</span>
             </li>
           ))}
         </ul>
-        <p className={s.note}>Planes individuales, en pesos uruguayos. Pagás con MercadoPago.</p>
+        <p className={s.note}>Planes individuales, en dólares. Pagás en pesos con MercadoPago, a la cotización del momento.</p>
         <TrackLink href="/planes" event="cta_oferta_click" data={{ origen: "landing_precios" }} className={s.btn}>
           Elegir mi plan
         </TrackLink>

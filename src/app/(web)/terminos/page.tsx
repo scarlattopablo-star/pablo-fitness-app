@@ -1,21 +1,13 @@
-"use client";
-
 import Link from "next/link";
-import { ArrowLeft, Dumbbell } from "lucide-react";
+import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 
 export default function TerminosPage() {
   return (
-    <main className="min-h-screen pb-20">
-      <div className="glass-card border-b border-card-border sticky top-0 z-50">
-        <div className="max-w-3xl mx-auto px-4 h-16 flex items-center gap-4">
-          <Link href="/" className="text-muted hover:text-white"><ArrowLeft className="h-5 w-5" /></Link>
-          <Dumbbell className="h-5 w-5 text-primary" />
-          <span className="font-bold text-sm">Términos y Condiciones</span>
-        </div>
-      </div>
+    <main className="min-h-screen">
+      <SiteHeader />
 
-      <div className="max-w-3xl mx-auto px-4 pt-10 prose prose-invert prose-sm">
-        <h1 className="text-2xl font-black mb-2">Términos y Condiciones</h1>
+      <div className="max-w-3xl mx-auto px-4 pt-10 pb-20">
+        <h1 className="text-4xl mb-3">Términos y Condiciones</h1>
         <p className="text-muted text-sm mb-8">Última actualización: 14 de abril de 2026</p>
 
         <div className="space-y-8 text-sm text-muted">
@@ -45,7 +37,7 @@ export default function TerminosPage() {
 
           <section>
             <h2 className="text-white font-bold text-lg mb-3">4. Planes y Pagos</h2>
-            <p>Los precios de los planes están expresados en dólares estadounidenses (USD) y se procesan a través de MercadoPago.</p>
+            <p>Los precios de los planes están expresados en dólares estadounidenses (USD). El pago se cobra en pesos uruguayos a través de MercadoPago, a la cotización vigente en el momento de pagar.</p>
             <ul className="list-disc pl-5 mt-2 space-y-1">
               <li>Los pagos son únicos por la duración seleccionada (1 mes, 3 meses, 6 meses o 1 año)</li>
               <li>El acceso al plan se activa una vez confirmado el pago</li>
@@ -210,6 +202,7 @@ export default function TerminosPage() {
           </Link>
         </div>
       </div>
+      <SiteFooter />
     </main>
   );
 }

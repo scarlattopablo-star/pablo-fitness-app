@@ -1,21 +1,13 @@
-"use client";
-
 import Link from "next/link";
-import { ArrowLeft, Dumbbell } from "lucide-react";
+import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 
 export default function PrivacidadPage() {
   return (
-    <main className="min-h-screen pb-20">
-      <div className="glass-card border-b border-card-border sticky top-0 z-50">
-        <div className="max-w-3xl mx-auto px-4 h-16 flex items-center gap-4">
-          <Link href="/" className="text-muted hover:text-white"><ArrowLeft className="h-5 w-5" /></Link>
-          <Dumbbell className="h-5 w-5 text-primary" />
-          <span className="font-bold text-sm">Política de Privacidad</span>
-        </div>
-      </div>
+    <main className="min-h-screen">
+      <SiteHeader />
 
-      <div className="max-w-3xl mx-auto px-4 pt-10 prose prose-invert prose-sm">
-        <h1 className="text-2xl font-black mb-2">Política de Privacidad</h1>
+      <div className="max-w-3xl mx-auto px-4 pt-10 pb-20">
+        <h1 className="text-4xl mb-3">Política de Privacidad</h1>
         <p className="text-muted text-sm mb-2">Última actualización: 14 de abril de 2026</p>
         <p className="text-muted text-sm mb-8">En cumplimiento de la Ley N° 18.331 de Protección de Datos Personales y Acción de Habeas Data de la República Oriental del Uruguay.</p>
 
@@ -217,6 +209,7 @@ export default function PrivacidadPage() {
           </Link>
         </div>
       </div>
+      <SiteFooter />
     </main>
   );
 }

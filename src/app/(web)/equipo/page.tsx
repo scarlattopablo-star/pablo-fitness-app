@@ -155,26 +155,19 @@ export default function EquipoInvitePage() {
   };
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-background text-white">
+    <div className="relative min-h-screen overflow-hidden afiche">
       <style>{`
         @keyframes eq-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
-        @keyframes eq-float { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(30px,-20px) scale(1.08); } }
         @keyframes eq-pop { 0% { transform: scale(.4); opacity: 0; } 60% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); } }
         .eq-rise { animation: eq-rise .7s cubic-bezier(.2,.8,.2,1) both; }
         .eq-pop { animation: eq-pop .6s cubic-bezier(.2,.8,.2,1) both; }
       `}</style>
 
-      {/* Fondo: halos de luz */}
-      <div aria-hidden className="pointer-events-none absolute inset-0">
-        <div className="absolute -top-40 -left-32 h-[28rem] w-[28rem] rounded-full bg-primary/20 blur-[120px]" style={{ animation: "eq-float 14s ease-in-out infinite" }} />
-        <div className="absolute top-1/3 -right-40 h-[26rem] w-[26rem] rounded-full bg-accent/15 blur-[120px]" style={{ animation: "eq-float 18s ease-in-out infinite reverse" }} />
-        <div className="absolute inset-0 opacity-[0.04]" style={{ backgroundImage: "linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px)", backgroundSize: "48px 48px" }} />
-      </div>
 
       <main className="relative mx-auto flex min-h-screen max-w-xl flex-col px-5 pt-10 pb-44">
         {/* Sin animacion: el transform crea un stacking context y rompe el mix-blend del logo */}
         <div className="mb-10 flex items-center justify-between">
-          <img src="/logo-pablo.jpg" alt="Pablo Scarlatto" className="h-14 w-auto" style={{ filter: "invert(1)", mixBlendMode: "screen" }} />
+          <img src="/images/landing/logo-negro.webp" alt="Pablo Scarlatto" width={720} height={295} className="w-40 h-auto" />
           <span className="badge-gold text-[10px] uppercase tracking-[0.2em]">Equipo</span>
         </div>
 
@@ -194,12 +187,12 @@ export default function EquipoInvitePage() {
             <p className="eq-rise text-sm font-semibold uppercase tracking-[0.25em] text-primary" style={{ animationDelay: ".05s" }}>
               Invitacion personal
             </p>
-            <h1 className="eq-rise mt-3 font-[family-name:var(--font-outfit)] text-4xl font-black leading-[1.05] sm:text-5xl" style={{ animationDelay: ".12s" }}>
+            <h1 className="eq-rise mt-3 text-4xl font-black leading-[1.05] sm:text-5xl" style={{ animationDelay: ".12s" }}>
               {firstName}, te quiero <span className="text-gradient">en mi equipo.</span>
             </h1>
 
             <div className="eq-rise mt-6 glass-card rounded-2xl p-5" style={{ animationDelay: ".2s" }}>
-              <p className="text-[15px] leading-relaxed text-white/85">
+              <p className="text-[15px] leading-relaxed">
                 {invite.message || `Durante este tiempo vas a acompañar a mis clientes personalizados. Te preparé todo para que trabajes como yo: cada rutina, cada cliente y cada sesión, desde tu celular.`}
               </p>
               <p className="mt-4 text-sm font-bold">— Pablo Scarlatto</p>
@@ -245,7 +238,7 @@ export default function EquipoInvitePage() {
 
         {step === "account" && (
           <div className="eq-rise">
-            <h2 className="font-[family-name:var(--font-outfit)] text-3xl font-black">
+            <h2 className="text-3xl font-black">
               {mode === "register" ? `Creá tu cuenta de ${roleTitle}` : "Ingresá a tu cuenta"}
             </h2>
             <p className="mt-2 mb-6 text-sm text-muted">
@@ -288,13 +281,12 @@ export default function EquipoInvitePage() {
             <div className="eq-pop mb-5 flex h-14 w-14 items-center justify-center rounded-2xl gradient-primary">
               <Check className="h-7 w-7 text-black" />
             </div>
-            <h2 className="font-[family-name:var(--font-outfit)] text-3xl font-black">Ya sos parte del equipo.</h2>
+            <h2 className="text-3xl font-black">Ya sos parte del equipo.</h2>
             <p className="mt-2 mb-6 text-sm text-muted">Ahora armemos tu plan. ¿Qué querés lograr vos?</p>
             <div className="grid grid-cols-2 gap-3">
               {PLANS.filter((p) => OBJECTIVES.includes(p.slug)).map((p) => (
                 <button key={p.slug} onClick={() => setObjective(p.slug)}
                   className={`rounded-2xl border p-4 text-left transition-all ${objective === p.slug ? "border-primary bg-primary/10" : "border-card-border bg-card-bg hover:border-primary/40"}`}>
-                  <span className="mb-2 block h-1.5 w-8 rounded-full" style={{ background: p.color }} />
                   <p className="text-sm font-bold">{p.name}</p>
                   <p className="mt-1 text-[11px] leading-snug text-muted">{p.shortDescription}</p>
                 </button>
@@ -313,10 +305,10 @@ export default function EquipoInvitePage() {
 
         {step === "done" && (
           <div className="eq-rise flex flex-1 flex-col items-center justify-center text-center">
-            <div className="eq-pop mb-6 flex h-20 w-20 items-center justify-center rounded-3xl gradient-primary shadow-[0_0_60px_rgba(34,197,94,.35)]">
+            <div className="eq-pop mb-6 flex h-20 w-20 items-center justify-center rounded-3xl gradient-primary">
               <Check className="h-10 w-10 text-black" />
             </div>
-            <h2 className="font-[family-name:var(--font-outfit)] text-4xl font-black">Te damos la bienvenida, {firstName}.</h2>
+            <h2 className="text-4xl font-black">Te damos la bienvenida, {firstName}.</h2>
             <p className="mt-3 max-w-sm text-sm text-muted">
               {hasSurvey ? "Tu cuenta ya tiene acceso al panel de entrenador. Tus clientes te están esperando." : "Ya tenés acceso al panel de entrenador."}
             </p>

@@ -1,5 +1,8 @@
 import type { Plan } from '@/types';
 
+// Precio en dolares, igual para todos los planes individuales.
+const PRECIO_INDIVIDUAL: Plan['prices'] = { '1-mes': 150, '3-meses': 350, '6-meses': 540, '1-ano': 900, '30-dias': 0 };
+
 export const PLANS: Plan[] = [
   {
     id: '1',
@@ -17,8 +20,7 @@ export const PLANS: Plan[] = [
     ],
     icon: 'Flame',
     color: '#FF4444',
-    prices: { '1-mes': 1800, '3-meses': 4320, '6-meses': 7200, '1-ano': 10800, '30-dias': 0 },
-    couplePrices: { '1-mes': 2880, '3-meses': 6900, '6-meses': 11500, '1-ano': 17300, '30-dias': 0 },
+    prices: PRECIO_INDIVIDUAL,
   },
   {
     id: '2',
@@ -36,8 +38,7 @@ export const PLANS: Plan[] = [
     ],
     icon: 'Dumbbell',
     color: '#4CAF50',
-    prices: { '1-mes': 1800, '3-meses': 4320, '6-meses': 7200, '1-ano': 10800, '30-dias': 0 },
-    couplePrices: { '1-mes': 2880, '3-meses': 6900, '6-meses': 11500, '1-ano': 17300, '30-dias': 0 },
+    prices: PRECIO_INDIVIDUAL,
   },
   {
     id: '3',
@@ -55,8 +56,7 @@ export const PLANS: Plan[] = [
     ],
     icon: 'Sparkles',
     color: '#FF9800',
-    prices: { '1-mes': 1800, '3-meses': 4320, '6-meses': 7200, '1-ano': 10800, '30-dias': 0 },
-    couplePrices: { '1-mes': 2880, '3-meses': 6900, '6-meses': 11500, '1-ano': 17300, '30-dias': 0 },
+    prices: PRECIO_INDIVIDUAL,
   },
   {
     id: '4',
@@ -74,8 +74,7 @@ export const PLANS: Plan[] = [
     ],
     icon: 'GraduationCap',
     color: '#2196F3',
-    prices: { '1-mes': 1800, '3-meses': 4320, '6-meses': 7200, '1-ano': 10800, '30-dias': 0 },
-    couplePrices: { '1-mes': 2880, '3-meses': 6900, '6-meses': 11500, '1-ano': 17300, '30-dias': 0 },
+    prices: PRECIO_INDIVIDUAL,
   },
   {
     id: '5',
@@ -93,8 +92,7 @@ export const PLANS: Plan[] = [
     ],
     icon: 'Trophy',
     color: '#9C27B0',
-    prices: { '1-mes': 1800, '3-meses': 4320, '6-meses': 7200, '1-ano': 10800, '30-dias': 0 },
-    couplePrices: { '1-mes': 2880, '3-meses': 6900, '6-meses': 11500, '1-ano': 17300, '30-dias': 0 },
+    prices: PRECIO_INDIVIDUAL,
   },
   {
     id: '6',
@@ -112,8 +110,7 @@ export const PLANS: Plan[] = [
     ],
     icon: 'Heart',
     color: '#E91E63',
-    prices: { '1-mes': 1800, '3-meses': 4320, '6-meses': 7200, '1-ano': 10800, '30-dias': 0 },
-    couplePrices: { '1-mes': 2880, '3-meses': 6900, '6-meses': 11500, '1-ano': 17300, '30-dias': 0 },
+    prices: PRECIO_INDIVIDUAL,
   },
   {
     id: '7',
@@ -131,8 +128,7 @@ export const PLANS: Plan[] = [
     ],
     icon: 'Shield',
     color: '#607D8B',
-    prices: { '1-mes': 1800, '3-meses': 4320, '6-meses': 7200, '1-ano': 10800, '30-dias': 0 },
-    couplePrices: { '1-mes': 2880, '3-meses': 6900, '6-meses': 11500, '1-ano': 17300, '30-dias': 0 },
+    prices: PRECIO_INDIVIDUAL,
   },
   {
     id: '8',
@@ -150,8 +146,7 @@ export const PLANS: Plan[] = [
     ],
     icon: 'RefreshCw',
     color: '#00BCD4',
-    prices: { '1-mes': 1800, '3-meses': 4320, '6-meses': 7200, '1-ano': 10800, '30-dias': 0 },
-    couplePrices: { '1-mes': 2880, '3-meses': 6900, '6-meses': 11500, '1-ano': 17300, '30-dias': 0 },
+    prices: PRECIO_INDIVIDUAL,
   },
   {
     id: '9',
@@ -169,8 +164,8 @@ export const PLANS: Plan[] = [
     ],
     icon: 'Users',
     color: '#FF5722',
-    prices: { '1-mes': 2880, '3-meses': 6900, '6-meses': 11500, '1-ano': 17300, '30-dias': 0 },
-    couplePrices: { '1-mes': 2880, '3-meses': 6900, '6-meses': 11500, '1-ano': 17300, '30-dias': 0 },
+    // Sin precio en dolares definido todavia: se coordina por WhatsApp y no pasa por el checkout.
+    prices: { '1-mes': 0, '3-meses': 0, '6-meses': 0, '1-ano': 0, '30-dias': 0 },
     isCouple: true,
   },
   {
@@ -189,8 +184,7 @@ export const PLANS: Plan[] = [
     ],
     icon: 'Home',
     color: '#8BC34A',
-    prices: { '1-mes': 1800, '3-meses': 4320, '6-meses': 7200, '1-ano': 10800, '30-dias': 0 },
-    couplePrices: { '1-mes': 2880, '3-meses': 6900, '6-meses': 11500, '1-ano': 17300, '30-dias': 0 },
+    prices: PRECIO_INDIVIDUAL,
   },
   {
     id: '11',
@@ -208,8 +202,7 @@ export const PLANS: Plan[] = [
     ],
     icon: 'Medal',
     color: '#FFD700',
-    prices: { '1-mes': 1800, '3-meses': 4320, '6-meses': 7200, '1-ano': 10800, '30-dias': 0 },
-    couplePrices: { '1-mes': 2880, '3-meses': 6900, '6-meses': 11500, '1-ano': 17300, '30-dias': 0 },
+    prices: PRECIO_INDIVIDUAL,
   },
   {
     id: '12',
@@ -229,8 +222,7 @@ export const PLANS: Plan[] = [
     ],
     icon: 'Wind',
     color: '#0097A7',
-    prices: { '1-mes': 1800, '3-meses': 4320, '6-meses': 7200, '1-ano': 10800, '30-dias': 0 },
-    couplePrices: { '1-mes': 2880, '3-meses': 6900, '6-meses': 11500, '1-ano': 17300, '30-dias': 0 },
+    prices: PRECIO_INDIVIDUAL,
   },
   {
     id: '13',
@@ -250,7 +242,7 @@ export const PLANS: Plan[] = [
     color: '#C3FF3A',
     // Solo se comercializa en la duracion '30-dias'. Las otras duraciones quedan en 0 (no se venden).
     prices: { '1-mes': 0, '3-meses': 0, '6-meses': 0, '1-ano': 0, '30-dias': 990 },
-    couplePrices: { '1-mes': 0, '3-meses': 0, '6-meses': 0, '1-ano': 0, '30-dias': 1690 },
+    currency: 'UYU',
   },
 ];
 
@@ -270,6 +262,9 @@ export const DURATION_DESCRIPTIONS: Record<string, string> = {
   '30-dias': 'Reto intensivo',
 };
 
+// Meses de cada duracion, para mostrar el precio por mes.
+export const DURATION_MONTHS: Record<string, number> = { '1-mes': 1, '3-meses': 3, '6-meses': 6, '1-ano': 12, '30-dias': 1 };
+
 // Duracion en dias para calcular fin de suscripcion.
 export const DURATION_DAYS: Record<string, number> = {
   '1-mes': 30,
@@ -283,15 +278,18 @@ export function getPlanBySlug(slug: string): Plan | undefined {
   return PLANS.find(p => p.slug === slug);
 }
 
-export function formatPrice(price: number): string {
-  return price.toLocaleString("es-UY");
+// Escribe el precio con su moneda: "US$350" o "$990". Agrupa a mano porque
+// toLocaleString("es-UY") no da lo mismo en todos los navegadores.
+export function formatPrice(price: number, currency: Plan['currency'] = 'USD'): string {
+  const miles = String(Math.round(price)).replace(/\B(?=(\d{3})+$)/g, ".");
+  return `${currency === 'UYU' ? '$' : 'US$'}${miles}`;
 }
 
 export function getDiscountPercentage(duration: string): number {
   const discounts: Record<string, number> = {
     '1-mes': 0,
-    '3-meses': 20,
-    '6-meses': 33,
+    '3-meses': 22,
+    '6-meses': 40,
     '1-ano': 50,
     '30-dias': 0,
   };

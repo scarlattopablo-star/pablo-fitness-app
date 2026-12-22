@@ -1,0 +1,9 @@
+.header, .footer { display: flex; align-items: center; flex-wrap: wrap; padding-inline: max(20px, calc((100vw - 1280px) / 2)); }
+.header { justify-content: space-between; gap: 16px; padding-block: 18px; background: var(--red); font-weight: 600; }
+.logo img { width: clamp(150px, 15vw, 200px); height: auto; }
+.header nav { display: flex; gap: 26px; font-size: 20px; }
+.header nav a { padding-block: 10px; }
+.header a:hover, .footer a:hover { text-decoration: underline; text-underline-offset: 5px; }
+.footer { gap: 12px 28px; padding-block: 28px; background: var(--ink); color: #fff; font-size: 17px; }
+.footer > span { margin-right: auto; }
+.footer :focus-visible { outline-color: #fff; }

@@ -265,7 +265,7 @@ export default function EncuestaPage() {
               <p className="font-bold">{plan.name} - {DURATION_LABELS[duration]}</p>
             </div>
             <span className="text-primary font-bold text-lg">
-              ${formatPrice(plan.prices[duration as keyof typeof plan.prices])}
+              {formatPrice(plan.prices[duration as keyof typeof plan.prices], plan.currency)}
             </span>
           </div>
         )}
@@ -899,7 +899,7 @@ export default function EncuestaPage() {
                   <p className="font-bold">{plan.name} - {DURATION_LABELS[duration]}</p>
                 </div>
                 <span className="text-primary font-bold text-lg">
-                  ${formatPrice(plan.prices[duration as keyof typeof plan.prices])}
+                  {formatPrice(plan.prices[duration as keyof typeof plan.prices], plan.currency)}
                 </span>
               </div>
             )}

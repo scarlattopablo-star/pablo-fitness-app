@@ -1,6 +1,6 @@
 "use client";
 
-import { PLANS, DURATION_LABELS } from "@/lib/plans-data";
+import { PLANS, DURATION_LABELS, formatPrice } from "@/lib/plans-data";
 import {
   Flame, Dumbbell, Sparkles, GraduationCap, Trophy,
   Heart, Shield, RefreshCw, Users, Medal, Home, Edit,
@@ -37,7 +37,7 @@ export default function AdminPlanesPage() {
                       {(["1-mes", "3-meses", "6-meses", "1-ano"] as const).map((d) => (
                         <div key={d} className="text-xs">
                           <span className="text-muted">{DURATION_LABELS[d]}: </span>
-                          <span className="font-bold text-primary">${plan.prices[d]}</span>
+                          <span className="font-bold text-primary">{plan.prices[d] ? formatPrice(plan.prices[d], plan.currency) : "—"}</span>
                         </div>
                       ))}
                     </div>

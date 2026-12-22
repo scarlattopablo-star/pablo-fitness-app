@@ -2,9 +2,13 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { fuentesWeb } from "@/lib/fuentes-web";
 
 export function CookieBanner() {
   const [visible, setVisible] = useState(false);
+  // En la web publica usa el estilo rojo; en el panel, el de siempre
+  const enPanel = /^\/(dashboard|admin|entrenador|onboarding)(\/|$)/.test(usePathname() ?? "");
 
   useEffect(() => {
     const consent = localStorage.getItem("cookie-consent");
@@ -21,7 +25,7 @@ export function CookieBanner() {
   if (!visible) return null;
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-[100] p-4">
+    <div className={`fixed bottom-0 left-0 right-0 z-[100] p-4 ${enPanel ? "" : `tema ${fuentesWeb}`}`} style={{ background: "none" }}>
       <div className="max-w-lg mx-auto glass-card border border-card-border rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center gap-3">
         <p className="text-xs text-muted flex-1">
           Usamos cookies esenciales para el funcionamiento de la app.{" "}
