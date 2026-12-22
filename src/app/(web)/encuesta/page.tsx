@@ -124,12 +124,6 @@ export default function EncuestaPage() {
   const planSlug = (searchParams?.get("plan") || "quema-grasa") as PlanSlug;
   const duration = searchParams?.get("duration") || "3-meses";
   const plan = getPlanBySlug(planSlug);
-  const isRetoGlutes = planSlug === "reto-transformacion";
-
-  // El reto Gluteos 360 ya define el foco (gluteos + abdomen) — no preguntamos.
-  useEffect(() => {
-    if (isRetoGlutes) setEmphasis("piernas");
-  }, [isRetoGlutes]);
 
   const needsGoal = PLANS_NEEDING_GOAL.includes(planSlug);
   const isKitesurf = planSlug === "kitesurf";
@@ -265,7 +259,7 @@ export default function EncuestaPage() {
               <p className="font-bold">{plan.name} - {DURATION_LABELS[duration]}</p>
             </div>
             <span className="text-primary font-bold text-lg">
-              {formatPrice(plan.prices[duration as keyof typeof plan.prices], plan.currency)}
+              {formatPrice(plan.prices[duration as keyof typeof plan.prices])}
             </span>
           </div>
         )}
@@ -402,28 +396,26 @@ export default function EncuestaPage() {
                 </div>
               </div>
 
-              {!isRetoGlutes && (
-                <div>
-                  <label className="block text-sm font-medium mb-3">¿Que parte de tu cuerpo queres mejorar mas?</label>
-                  <p className="text-xs text-muted mb-3">Tu rutina se adapta para darle mas foco a esa zona. Si no tenes preferencia, elegí Equilibrado.</p>
-                  <div className="grid grid-cols-2 gap-2">
-                    {[
-                      { value: "ninguno", label: "Equilibrado", desc: "Todas las zonas por igual" },
-                      { value: "pecho", label: "Pecho", desc: "Pecho y brazos" },
-                      { value: "espalda", label: "Espalda", desc: "Espalda y hombros" },
-                      { value: "piernas", label: "Piernas", desc: "Piernas y gluteos" },
-                      { value: "abdomen", label: "Abdomen", desc: "Core y abdominales" },
-                      { value: "tren-superior", label: "Tren Superior", desc: "Pecho, espalda, brazos" },
-                    ].map((opt) => (
-                      <button key={opt.value} onClick={() => setEmphasis(opt.value)}
-                        className={`text-left p-3 rounded-xl border transition-all ${emphasis === opt.value ? "border-primary bg-primary/5" : "border-card-border hover:border-muted"}`}>
-                        <p className="font-medium text-sm">{opt.label}</p>
-                        <p className="text-[10px] text-muted">{opt.desc}</p>
-                      </button>
-                    ))}
-                  </div>
+              <div>
+                <label className="block text-sm font-medium mb-3">¿Que parte de tu cuerpo queres mejorar mas?</label>
+                <p className="text-xs text-muted mb-3">Tu rutina se adapta para darle mas foco a esa zona. Si no tenes preferencia, elegí Equilibrado.</p>
+                <div className="grid grid-cols-2 gap-2">
+                  {[
+                    { value: "ninguno", label: "Equilibrado", desc: "Todas las zonas por igual" },
+                    { value: "pecho", label: "Pecho", desc: "Pecho y brazos" },
+                    { value: "espalda", label: "Espalda", desc: "Espalda y hombros" },
+                    { value: "piernas", label: "Piernas", desc: "Piernas y gluteos" },
+                    { value: "abdomen", label: "Abdomen", desc: "Core y abdominales" },
+                    { value: "tren-superior", label: "Tren Superior", desc: "Pecho, espalda, brazos" },
+                  ].map((opt) => (
+                    <button key={opt.value} onClick={() => setEmphasis(opt.value)}
+                      className={`text-left p-3 rounded-xl border transition-all ${emphasis === opt.value ? "border-primary bg-primary/5" : "border-card-border hover:border-muted"}`}>
+                      <p className="font-medium text-sm">{opt.label}</p>
+                      <p className="text-[10px] text-muted">{opt.desc}</p>
+                    </button>
+                  ))}
                 </div>
-              )}
+              </div>
 
               <div>
                 <label className="block text-sm font-medium mb-3">Restricciones Alimentarias</label>
@@ -899,7 +891,7 @@ export default function EncuestaPage() {
                   <p className="font-bold">{plan.name} - {DURATION_LABELS[duration]}</p>
                 </div>
                 <span className="text-primary font-bold text-lg">
-                  {formatPrice(plan.prices[duration as keyof typeof plan.prices], plan.currency)}
+                  {formatPrice(plan.prices[duration as keyof typeof plan.prices])}
                 </span>
               </div>
             )}

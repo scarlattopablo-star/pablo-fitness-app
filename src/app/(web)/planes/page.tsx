@@ -20,7 +20,6 @@ const INCLUYEN = [
 
 // Todos los planes individuales valen lo mismo: se elige la duracion una vez y despues el objetivo.
 const individual = PLANS.find((p) => p.slug === "quema-grasa")!;
-const planes = PLANS.filter((p) => p.slug !== "reto-transformacion");
 
 export default function PlanesPage() {
   const [duration, setDuration] = useState<Duration>("3-meses");
@@ -55,11 +54,11 @@ export default function PlanesPage() {
       <section className={`${s.wrap} ${s.list}`}>
         <h2>¿Cuál es tu objetivo?</h2>
         <div className={s.cards}>
-          {planes.map((plan) => (
+          {PLANS.map((plan) => (
             <Link key={plan.slug} href={`/planes/${plan.slug}?duration=${duration}`} className={s.card}>
               <h3>{plan.name}</h3>
               <p>{plan.shortDescription}</p>
-              <span>Elegir por {formatPrice(plan.prices[duration], plan.currency)}{plan.isCouple && " los dos"}</span>
+              <span>Elegir por {formatPrice(plan.prices[duration])}{plan.isCouple && " los dos"}</span>
             </Link>
           ))}
         </div>

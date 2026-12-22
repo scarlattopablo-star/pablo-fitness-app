@@ -14,7 +14,7 @@ function getListPrice(planSlug: string, duration: string): { price: number; curr
   }
   const plan = getPlanBySlug(planSlug);
   const price = plan?.prices[duration as keyof typeof plan.prices];
-  return plan && price ? { price, currency: plan.currency ?? "USD" } : null;
+  return plan && price ? { price, currency: "USD" } : null;
 }
 
 

@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { use, useEffect, useState } from "react";
-import Glutes360Timeline from "@/components/glutes-360-timeline";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { TotalEnPesos } from "@/components/total-en-pesos";
 import {
@@ -100,10 +99,10 @@ export default function PlanDetailPage({
                   <span>
                     <strong>{DURATION_LABELS[d]}</strong>
                     {meses > 1 && (
-                      <small>{formatPrice(plan.prices[d] / meses, plan.currency)} por mes, {descuento}% menos</small>
+                      <small>{formatPrice(plan.prices[d] / meses)} por mes, {descuento}% menos</small>
                     )}
                   </span>
-                  <b>{formatPrice(plan.prices[d], plan.currency)}</b>
+                  <b>{formatPrice(plan.prices[d])}</b>
                 </button>
               );
             })}
@@ -116,8 +115,8 @@ export default function PlanDetailPage({
           <div className={s.total}>
             <span>{plan.isCouple ? "Total por los dos" : "Total"}</span>
             <span>
-              {referralCode && <s>{formatPrice(price, plan.currency)}</s>}
-              <b>{formatPrice(finalPrice, plan.currency)}</b>
+              {referralCode && <s>{formatPrice(price)}</s>}
+              <b>{formatPrice(finalPrice)}</b>
             </span>
           </div>
 
@@ -127,13 +126,9 @@ export default function PlanDetailPage({
           >
             Quiero este plan
           </Link>
-          {plan.currency === "UYU"
-            ? <p className={s.pay}>Pago seguro con MercadoPago</p>
-            : <TotalEnPesos usd={finalPrice} className={s.pay} />}
+          <TotalEnPesos usd={finalPrice} className={s.pay} />
         </aside>
       </div>
-
-      {plan.slug === "reto-transformacion" && <Glutes360Timeline />}
 
       <SiteFooter />
     </main>

@@ -224,26 +224,6 @@ export const PLANS: Plan[] = [
     color: '#0097A7',
     prices: PRECIO_INDIVIDUAL,
   },
-  {
-    id: '13',
-    slug: 'reto-transformacion',
-    name: 'Reto Transformacion - 30 dias',
-    shortDescription: 'Reto de 30 dias para transformar tu cuerpo con entrenamiento y nutricion incluidos',
-    description: 'Reto guiado de 30 dias con plan de entrenamiento + nutricion personalizada. Para hombres y mujeres que quieren resultados reales sin complicaciones. Metodo simple, progresion semana a semana y soporte directo con Pablo.',
-    includes: [
-      'Plan de entrenamiento 30 dias (acceso inmediato)',
-      'Plan de nutricion con macros calculados',
-      'Seguimiento de fotos, peso y medidas en la app',
-      'Progresion semana a semana durante 30 dias',
-      'Acceso al chat con Pablo para dudas',
-      'Recordatorios para no perderte ningun dia',
-    ],
-    icon: 'Sparkles',
-    color: '#C3FF3A',
-    // Solo se comercializa en la duracion '30-dias'. Las otras duraciones quedan en 0 (no se venden).
-    prices: { '1-mes': 0, '3-meses': 0, '6-meses': 0, '1-ano': 0, '30-dias': 990 },
-    currency: 'UYU',
-  },
 ];
 
 export const DURATION_LABELS: Record<string, string> = {
@@ -278,9 +258,9 @@ export function getPlanBySlug(slug: string): Plan | undefined {
   return PLANS.find(p => p.slug === slug);
 }
 
-// Escribe el precio con su moneda: "US$350" o "$990". Agrupa a mano porque
+// Escribe el precio con su moneda: "US$350" o "$14.910". Agrupa a mano porque
 // toLocaleString("es-UY") no da lo mismo en todos los navegadores.
-export function formatPrice(price: number, currency: Plan['currency'] = 'USD'): string {
+export function formatPrice(price: number, currency: 'USD' | 'UYU' = 'USD'): string {
   const miles = String(Math.round(price)).replace(/\B(?=(\d{3})+$)/g, ".");
   return `${currency === 'UYU' ? '$' : 'US$'}${miles}`;
 }

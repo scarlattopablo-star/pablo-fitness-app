@@ -37,7 +37,7 @@ export default function AdminPlanesPage() {
                       {(["1-mes", "3-meses", "6-meses", "1-ano"] as const).map((d) => (
                         <div key={d} className="text-xs">
                           <span className="text-muted">{DURATION_LABELS[d]}: </span>
-                          <span className="font-bold text-primary">{plan.prices[d] ? formatPrice(plan.prices[d], plan.currency) : "—"}</span>
+                          <span className="font-bold text-primary">{plan.prices[d] ? formatPrice(plan.prices[d]) : "—"}</span>
                         </div>
                       ))}
                     </div>

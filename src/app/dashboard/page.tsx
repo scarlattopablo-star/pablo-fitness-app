@@ -20,7 +20,6 @@ import { cacheData, getCachedData } from "@/lib/offline-cache";
 import MuscleHeatmap from "@/components/muscle-heatmap";
 import { Goal7dCard } from "@/components/goal-7d-card";
 import { MonthlyChallengeCard } from "@/components/monthly-challenge-card";
-import Glutes360ClientBanner from "@/components/glutes-360-client-banner";
 import ExtraActivityLogger from "@/components/extra-activity-logger";
 import { EXERCISES } from "@/lib/exercises-data";
 
@@ -306,9 +305,6 @@ export default function DashboardPage() {
           </div>
         )}
       </div>
-
-      {/* CRO: banner reto Transformacion para clientes existentes (no directos) */}
-      {!isDirectClient && <Glutes360ClientBanner />}
 
       {/* Logger de actividad extra (correr, futbol, kitesurf, etc. por fuera del plan) */}
       {user && <ExtraActivityLogger userId={user.id} weightKg={currentWeight ?? survey?.weight ?? null} />}

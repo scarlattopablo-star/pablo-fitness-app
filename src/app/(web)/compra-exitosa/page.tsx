@@ -40,18 +40,13 @@ export default function CompraExitosaPage() {
 
         // Si es la primera vez del cliente, pasa por splash + 5 slides (/onboarding) antes del destino.
         const sawSlides = typeof window !== "undefined" && localStorage.getItem("hasSeenOnboarding") === "true";
-        // Reto Gluteos 360 → briefing antes del onboarding.
-        const planSlugFromUrl = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("plan") : null;
-        const isReto = planSlugFromUrl === "reto-transformacion";
 
         let destination = coreDestination;
         if (!profile?.is_admin) {
           const onboarding = !sawSlides
             ? `/onboarding?next=${encodeURIComponent(coreDestination)}`
             : coreDestination;
-          destination = isReto
-            ? `/reto-briefing?next=${encodeURIComponent(onboarding)}`
-            : onboarding;
+          destination = onboarding;
         }
 
         const timer = setInterval(() => {
@@ -115,9 +110,7 @@ export default function CompraExitosaPage() {
                     : "/encuesta-directa";
                   const saw = localStorage.getItem("hasSeenOnboarding") === "true";
                   const onboarding = saw ? core : `/onboarding?next=${encodeURIComponent(core)}`;
-                  const slugParam = new URLSearchParams(window.location.search).get("plan");
-                  const isRetoBtn = slugParam === "reto-transformacion";
-                  router.push(isRetoBtn ? `/reto-briefing?next=${encodeURIComponent(onboarding)}` : onboarding);
+                  router.push(onboarding);
                 } else {
                   router.push("/login");
                 }

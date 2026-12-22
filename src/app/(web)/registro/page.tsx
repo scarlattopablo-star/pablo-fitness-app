@@ -204,7 +204,7 @@ function RegistroForm() {
               <p className="text-sm text-muted">Plan seleccionado</p>
               <p className="font-bold">{plan.name} - {DURATION_LABELS[duration]}</p>
             </div>
-            <span className="text-primary font-bold text-lg">{price ? formatPrice(finalPrice, plan.currency) : "A consultar"}</span>
+            <span className="text-primary font-bold text-lg">{price ? formatPrice(finalPrice) : "A consultar"}</span>
           </div>
         )}
 
@@ -325,12 +325,10 @@ function RegistroForm() {
             disabled={loading || !acceptedTerms || !acceptedPrivacy || !acceptedComms}
             className="w-full gradient-primary text-black font-bold py-3 rounded-xl hover:opacity-90 transition-opacity disabled:opacity-50"
           >
-            {loading ? "Procesando..." : plan && price ? `Crear Cuenta y Pagar ${formatPrice(finalPrice, plan.currency)}` : "Crear Cuenta"}
+            {loading ? "Procesando..." : plan && price ? `Crear Cuenta y Pagar ${formatPrice(finalPrice)}` : "Crear Cuenta"}
           </button>
 
-          {plan && price > 0 && (plan.currency === "UYU"
-            ? <p className="text-xs text-muted text-center">Vas a MercadoPago para completar el pago.</p>
-            : <TotalEnPesos usd={finalPrice} className="text-sm text-center" />)}
+          {plan && price > 0 && <TotalEnPesos usd={finalPrice} className="text-sm text-center" />}
         </form>
 
         <p className="text-center text-sm text-muted mt-6">
