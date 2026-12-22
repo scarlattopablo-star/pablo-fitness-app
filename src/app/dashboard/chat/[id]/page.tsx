@@ -206,7 +206,7 @@ export default function ConversationPage() {
   }
 
   return (
-    <div className="flex flex-col h-[calc(100vh-60px)] md:h-screen max-w-2xl">
+    <div className="flex flex-col h-[calc(100dvh-60px-var(--pad)*2)] md:h-[calc(100dvh-var(--pad)*2)] max-w-2xl">
       {/* Header */}
       <div className="flex items-center gap-3 px-4 py-3 border-b border-card-border bg-card-bg shrink-0">
         <Link href="/dashboard/chat" className="p-1 hover:bg-white/10 rounded-lg transition-colors">

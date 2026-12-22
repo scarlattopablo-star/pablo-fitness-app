@@ -28,8 +28,10 @@ export default function EjerciciosPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-black mb-2">Biblioteca de Ejercicios</h1>
+      <div className="app-cabecera">
+        <h1 className="text-2xl font-black mb-2">Biblioteca de Ejercicios</h1>
       <p className="text-muted mb-6">Aprendé la técnica correcta de cada ejercicio</p>
+      </div>
 
       {/* Search */}
       <div className="relative mb-4">

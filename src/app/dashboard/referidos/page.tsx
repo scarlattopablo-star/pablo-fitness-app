@@ -78,10 +78,12 @@ export default function ReferidosPage() {
 
   return (
     <div className="max-w-2xl">
-      <h1 className="text-2xl font-black mb-2">Invita Amigos</h1>
+      <div className="app-cabecera">
+        <h1 className="text-2xl font-black mb-2">Invita Amigos</h1>
       <p className="text-muted mb-6 text-sm">
         Compartí tu codigo y gana 7 dias gratis por cada amigo que se sume.
       </p>
+      </div>
 
       {/* Stats */}
       <div className="grid grid-cols-2 gap-4 mb-6">

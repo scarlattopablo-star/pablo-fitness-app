@@ -130,8 +130,10 @@ export default function PerfilPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-black mb-2">Mi Perfil</h1>
+      <div className="app-cabecera">
+        <h1 className="text-2xl font-black mb-2">Mi Perfil</h1>
       <p className="text-muted mb-8">Edita tu informacion personal</p>
+      </div>
 
       <div className="max-w-xl space-y-6">
         {/* Avatar */}

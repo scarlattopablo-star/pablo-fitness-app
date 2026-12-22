@@ -118,8 +118,9 @@ export default function CheckInPage() {
   }
 
   return (
-    <div className="max-w-2xl mx-auto px-4 py-6 pb-24">
-      <Link href="/dashboard" className="flex items-center gap-2 text-muted hover:text-white mb-4 text-sm">
+    <div className="max-w-2xl">
+      <div className="app-cabecera">
+        <Link href="/dashboard" className="flex items-center gap-2 text-muted hover:text-white mb-4 text-sm">
         <ArrowLeft className="h-4 w-4" /> Volver al dashboard
       </Link>
 
@@ -127,6 +128,7 @@ export default function CheckInPage() {
       <p className="text-muted mb-6 text-sm">
         Tus datos ayudan a Pablo a ajustar tu plan para que sigas avanzando hacia tu objetivo.
       </p>
+      </div>
 
       {status === "tooSoon" && (
         <div className="glass-card rounded-2xl p-6 text-center">

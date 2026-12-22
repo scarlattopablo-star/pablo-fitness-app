@@ -240,7 +240,7 @@ export default function ProgresoPage() {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-6">
+      <div className="app-cabecera flex items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-black">Mi Progreso</h1>
           <p className="text-muted text-sm">Segui tu transformacion</p>

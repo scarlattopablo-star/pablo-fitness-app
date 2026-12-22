@@ -1,22 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createPreference } from "@/lib/mercadopago";
 import { enPesos, getCotizacionUsd } from "@/lib/cotizacion";
-import { DURATION_LABELS, getPlanBySlug } from "@/lib/plans-data";
-
-// Upsell "Plan Personalizado" del dashboard (src/app/dashboard/page.tsx)
-const CUSTOM_PLAN_PRICES: Record<string, number> = { "1-mes": 3200, "3-meses": 4700 };
+import { DURATION_LABELS, PRECIO_INDIVIDUAL, getPlanBySlug } from "@/lib/plans-data";
 
 // El precio nunca se confia al navegador: solo se aceptan precios de lista.
-function getListPrice(planSlug: string, duration: string): { price: number; currency: "USD" | "UYU" } | null {
-  if (planSlug === "plan-personalizado") {
-    const price = CUSTOM_PLAN_PRICES[duration];
-    return price ? { price, currency: "UYU" } : null;
-  }
-  const plan = getPlanBySlug(planSlug);
-  const price = plan?.prices[duration as keyof typeof plan.prices];
-  return plan && price ? { price, currency: "USD" } : null;
+function getListPrice(planSlug: string, duration: string): number | null {
+  // "plan-personalizado" es el plan que se ofrece dentro de la app de alumnos
+  const prices = planSlug === "plan-personalizado" ? PRECIO_INDIVIDUAL : getPlanBySlug(planSlug)?.prices;
+  return prices?.[duration as keyof typeof prices] || null;
 }
-
 
 export async function POST(request: NextRequest) {
   try {
@@ -31,12 +23,12 @@ export async function POST(request: NextRequest) {
     }
 
     const list = getListPrice(planSlug, duration);
-    if (!list || list.price !== Number(price)) {
+    if (!list || list !== Number(price)) {
       return NextResponse.json({ error: "Precio invalido" }, { status: 400 });
     }
     // MercadoPago Uruguay cobra en pesos: el precio en dolares se convierte a la cotizacion del momento.
     // Sin cotizacion no se cobra (cobrar 150 pesos por US$150 seria peor).
-    const cotizacion = list.currency === "USD" ? await getCotizacionUsd() : 1;
+    const cotizacion = await getCotizacionUsd();
     if (!cotizacion) {
       console.error("[create-preference] Sin cotizacion del dolar: no se puede cobrar");
       return NextResponse.json({ error: "Pago online no disponible" }, { status: 503 });
@@ -46,7 +38,7 @@ export async function POST(request: NextRequest) {
     const appUrl = process.env.NEXT_PUBLIC_APP_URL || request.nextUrl.origin;
 
     // Apply 15% referral discount if valid code
-    let finalPrice = list.price;
+    let finalPrice = list;
     if (referralCode) {
       finalPrice = Math.round(finalPrice * 0.85);
     }

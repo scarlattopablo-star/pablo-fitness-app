@@ -2,17 +2,16 @@
 
 import Link from "next/link";
 import {
-  Flame, TrendingUp, Camera, Dumbbell,
-  ArrowRight, Calendar, Target, Scale, UtensilsCrossed,
-  Loader2, ChevronRight, Zap, CreditCard, Crown,
-  Trophy, Star, Lightbulb, ClipboardCheck,
+  TrendingUp, Camera, 
+  Calendar, Scale, 
+  Loader2, ChevronRight, Zap, Crown,
+  Trophy, Lightbulb, ClipboardCheck, Check,
 } from "lucide-react";
 import { getTodaysTip, CATEGORY_LABELS } from "@/lib/daily-tips";
 import { getWeeklyChallenges, getDaysRemaining } from "@/lib/weekly-challenges";
 import { RatLoader } from "@/components/rat-loader";
 import { InstagramIcon } from "@/components/icons";
 import { useAuth } from "@/lib/auth-context";
-import { getPhotoUrl } from "@/lib/upload-photo";
 import { useState, useEffect } from "react";
 import { supabase } from "@/lib/supabase";
 import { OfflineBanner } from "@/components/offline-banner";
@@ -22,6 +21,7 @@ import { Goal7dCard } from "@/components/goal-7d-card";
 import { MonthlyChallengeCard } from "@/components/monthly-challenge-card";
 import ExtraActivityLogger from "@/components/extra-activity-logger";
 import { EXERCISES } from "@/lib/exercises-data";
+import { DURATION_LABELS, PRECIO_INDIVIDUAL, formatPrice } from "@/lib/plans-data";
 
 interface SurveyData {
   target_calories: number;
@@ -68,7 +68,7 @@ const DAILY_MESSAGES = [
 ];
 
 export default function DashboardPage() {
-  const { user, profile, subscription, isTrial, trialDaysLeft, hasActiveSubscription, isDirectClient } = useAuth();
+  const { user, profile, isTrial, trialDaysLeft, hasActiveSubscription, isDirectClient } = useAuth();
   // F5: estado del check-in semanal
   const [checkInState, setCheckInState] = useState<{ canCheckIn: boolean; daysSinceLast: number; nextWeekNumber: number } | null>(null);
   const [survey, setSurvey] = useState<SurveyData | null>(null);
@@ -77,9 +77,11 @@ export default function DashboardPage() {
   const [currentWeight, setCurrentWeight] = useState<number | null>(null);
   const [weightLost, setWeightLost] = useState<number | null>(null);
   const [daysSinceProgress, setDaysSinceProgress] = useState(999);
-  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [checkoutLoading, setCheckoutLoading] = useState(false);
   const [gamification, setGamification] = useState<GamificationData | null>(null);
+  const [diaDeHoy, setDiaDeHoy] = useState<{ titulo: string; ejercicios: number } | null>(null);
+  const [diasEntrenados, setDiasEntrenados] = useState<number[]>([]);
+  const hoyIdx = (new Date().getDay() + 6) % 7; // lunes = 0
   const [trainedMuscles, setTrainedMuscles] = useState<Record<string, number>>({});
 
   // Deterministic daily message
@@ -92,11 +94,9 @@ export default function DashboardPage() {
 
   useEffect(() => {
     if (user) loadData();
-    if (profile?.avatar_url) {
-      getPhotoUrl(profile.avatar_url).then(url => { if (url) setAvatarUrl(url); });
-    }
     if (user) loadGamification();
     if (user) loadWeeklyMuscles();
+    if (user) loadDiaDeHoy();
   }, [user, profile]);
 
   const loadGamification = async () => {
@@ -158,6 +158,20 @@ export default function DashboardPage() {
     setLoading(false);
   };
 
+  // "Hoy toca piernas": solo si el plan esta armado por dia de la semana ("Lunes - Piernas (Fuerza)")
+  const loadDiaDeHoy = async () => {
+    if (!user) return;
+    const { data } = await supabase.from("training_plans").select("data").eq("user_id", user.id)
+      .order("created_at", { ascending: false }).limit(1).maybeSingle();
+    const limpio = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    const hoy = ["domingo", "lunes", "martes", "miercoles", "jueves", "viernes", "sabado"][new Date().getDay()];
+    const dias = (data?.data?.days ?? []) as { day: string; exercises?: unknown[] }[];
+    const dia = dias.find(d => limpio(d.day).startsWith(hoy));
+    const titulo = dia?.day.split(/\s[-–—]\s|:\s/).slice(1).join(" ").replace(/\(.*?\)/g, "").trim().toLowerCase();
+    // Un titulo largo no entra al lado de la foto
+    if (dia?.exercises?.length && titulo && titulo.length <= 22) setDiaDeHoy({ titulo, ejercicios: dia.exercises.length });
+  };
+
   const loadWeeklyMuscles = async () => {
     if (!user) return;
     try {
@@ -168,11 +182,12 @@ export default function DashboardPage() {
 
       const { data: logs } = await supabase
         .from("exercise_logs")
-        .select("exercise_id")
+        .select("exercise_id, created_at")
         .eq("user_id", user.id)
         .gte("created_at", weekStart);
 
       if (logs && logs.length > 0) {
+        setDiasEntrenados([...new Set(logs.map(l => (new Date(l.created_at).getDay() + 6) % 7))]);
         const muscleMap: Record<string, number> = {};
         const exerciseMap = new Map(EXERCISES.map(e => [e.id, e.muscleGroup]));
         for (const log of logs) {
@@ -185,14 +200,6 @@ export default function DashboardPage() {
   };
 
   const displayName = profile?.full_name?.split(" ")[0] || "Cliente";
-  const planProgress = subscription
-    ? Math.min(100, Math.round((daysActive / Math.max(1, Math.floor((new Date(subscription.end_date).getTime() - new Date(subscription.start_date).getTime()) / 86400000))) * 100))
-    : Math.min(100, Math.round((daysActive / 90) * 100));
-
-  // Time-based greeting
-  const hour = new Date().getHours();
-  const greeting = hour < 12 ? "Buenos dias" : hour < 19 ? "Buenas tardes" : "Buenas noches";
-
   const handleActivatePlan = async (duration: string, price: number) => {
     if (!user || !profile) return;
     setCheckoutLoading(true);
@@ -246,6 +253,49 @@ export default function DashboardPage() {
     <div>
       <OfflineBanner />
 
+      {/* PORTADA */}
+      <div className="app-hero">
+        <img src="/images/app/pablo-trama.webp" alt="" className="pablo" width={520} height={582} />
+        <p className="saludo">Hola, {displayName}</p>
+        <h1>{diaDeHoy ? <><span>Hoy toca</span> {diaDeHoy.titulo}</> : <><span>Vamos a</span> entrenar</>}</h1>
+        <p className="meta">{diaDeHoy ? `${diaDeHoy.ejercicios} ejercicios` : dailyMessage}</p>
+        <Link href="/dashboard/plan?v=entrenamiento" className="app-cta">Empezar a entrenar</Link>
+      </div>
+
+      <section className="app-franja">
+        <h2>Tu semana</h2>
+        <div className="app-semana">
+          {["L", "M", "M", "J", "V", "S", "D"].map((letra, i) => (
+            <div key={i} className={diasEntrenados.includes(i) ? "hecho" : i === hoyIdx ? "hoy" : ""}>
+              {letra}
+              <i>{diasEntrenados.includes(i) && <Check className="h-6 w-6" strokeWidth={3.5} aria-label="Entrenado" />}</i>
+            </div>
+          ))}
+        </div>
+        <p className="mt-3">
+          {diasEntrenados.length === 0 ? "Todavía no registraste entrenos esta semana" : `Llevás ${diasEntrenados.length} ${diasEntrenados.length === 1 ? "entreno" : "entrenos"} esta semana`}
+          {gamification && gamification.streak > 1 ? ` y ${gamification.streak} días de racha.` : "."}
+        </p>
+      </section>
+
+      {/* COMIDAS DE HOY */}
+      {survey ? (
+        <Link href="/dashboard/plan?v=nutricion" className="app-franja amarilla block mb-6">
+          <h2>Comidas de hoy</h2>
+          <p className="app-kcal"><b>{survey.target_calories.toLocaleString("es-UY")}</b> kcal</p>
+          <div className="app-macros">
+            <div><b>{survey.protein} g</b>proteína</div>
+            <div><b>{survey.carbs} g</b>carbos</div>
+            <div><b>{survey.fats} g</b>grasas</div>
+          </div>
+        </Link>
+      ) : (
+        <div className="app-franja amarilla mb-6">
+          <h2>Tu entrenador está preparando tu plan</h2>
+          <p>Pronto vas a ver tus comidas y tu plan personalizado.</p>
+        </div>
+      )}
+
       {/* F5: banner check-in semanal */}
       {checkInState?.canCheckIn && hasActiveSubscription && (
         <Link
@@ -273,39 +323,6 @@ export default function DashboardPage() {
         </Link>
       )}
 
-      {/* HERO — clean, no background image */}
-      <div className="mb-8">
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="text-xs text-primary font-semibold uppercase tracking-widest mb-1">{greeting}</p>
-            <h1 className="text-3xl sm:text-4xl font-black tracking-tight">{displayName}</h1>
-            <p className="text-xs text-muted italic mt-1">{dailyMessage}</p>
-          </div>
-          <div className="w-14 h-14 rounded-2xl overflow-hidden shrink-0">
-            {avatarUrl ? (
-              <img src={avatarUrl} alt="" className="w-full h-full object-cover" />
-            ) : (
-              <div className="w-full h-full gradient-primary flex items-center justify-center">
-                <span className="text-xl font-black text-black">{displayName.charAt(0)}</span>
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Progress bar */}
-        {daysActive > 0 && (
-          <div className="mt-5">
-            <div className="flex justify-between items-center mb-2">
-              <span className="text-xs text-muted">Dia {daysActive}</span>
-              <span className="text-xs font-bold text-primary">{planProgress}%</span>
-            </div>
-            <div className="h-1.5 bg-card-border/50 rounded-full overflow-hidden">
-              <div className="h-full gradient-primary rounded-full transition-all duration-1000" style={{ width: `${planProgress}%` }} />
-            </div>
-          </div>
-        )}
-      </div>
-
       {/* Logger de actividad extra (correr, futbol, kitesurf, etc. por fuera del plan) */}
       {user && <ExtraActivityLogger userId={user.id} weightKg={currentWeight ?? survey?.weight ?? null} />}
 
@@ -328,7 +345,7 @@ export default function DashboardPage() {
             {/* Level */}
             <div className="card-premium rounded-2xl p-3 text-center group-hover:border-primary/20 transition-colors">
               <div className="text-2xl mb-1">⚡</div>
-              <p className="text-lg font-black">{gamification.levelName}</p>
+              <p className="text-sm font-black truncate py-1">{gamification.levelName}</p>
               <div className="mt-1 h-1 bg-card-border/50 rounded-full overflow-hidden">
                 <div className="h-full gradient-primary rounded-full" style={{ width: `${Math.round(gamification.progress * 100)}%` }} />
               </div>
@@ -349,7 +366,7 @@ export default function DashboardPage() {
         <div className="card-premium rounded-2xl p-4 mb-6">
           <div className="flex items-center gap-2 mb-3">
             <Trophy className="h-4 w-4 text-primary" />
-            <h3 className="text-xs font-bold uppercase tracking-wider text-muted">Tu Semana</h3>
+            <h3 className="text-xs font-bold uppercase tracking-wider text-muted">Tus puntos de la semana</h3>
           </div>
           <div className="grid grid-cols-3 gap-3">
             <div className="text-center">
@@ -441,37 +458,25 @@ export default function DashboardPage() {
               <Crown className="h-5 w-5 text-primary" />
               <h3 className="font-bold text-sm">Activa tu plan personalizado</h3>
             </div>
-            <p className="text-xs text-muted mb-4">
-              Entreno + nutricion adaptado a tu cuerpo. Oferta de lanzamiento con 30% OFF.
-            </p>
+            <p className="text-xs text-muted mb-4">Entrenamiento y comidas adaptados a tu cuerpo, con Pablo del otro lado del chat.</p>
             <div className="grid grid-cols-2 gap-2 mb-3">
-              <button
-                onClick={() => handleActivatePlan("3-meses", 4700)}
-                disabled={checkoutLoading}
-                className="btn-shimmer rounded-xl py-3 px-3 text-center text-black font-bold text-xs"
-              >
-                {checkoutLoading ? <Loader2 className="h-4 w-4 animate-spin mx-auto" /> : (
-                  <>
-                    <span className="block text-base font-black">$4.700</span>
-                    <span className="block text-[10px] font-normal opacity-80">3 meses · 30% OFF</span>
-                    <span className="block text-[10px] line-through opacity-50">$6.720</span>
-                  </>
-                )}
-              </button>
-              <button
-                onClick={() => handleActivatePlan("1-mes", 3200)}
-                disabled={checkoutLoading}
-                className="btn-outline-premium rounded-xl py-3 px-3 text-center text-xs"
-              >
-                {checkoutLoading ? <Loader2 className="h-4 w-4 animate-spin mx-auto" /> : (
-                  <>
-                    <span className="block text-base font-black">$3.200</span>
-                    <span className="block text-[10px] opacity-60">1 mes</span>
-                  </>
-                )}
-              </button>
+              {(["3-meses", "1-mes"] as const).map((d) => (
+                <button
+                  key={d}
+                  onClick={() => handleActivatePlan(d, PRECIO_INDIVIDUAL[d])}
+                  disabled={checkoutLoading}
+                  className={`py-3 px-3 text-center ${d === "3-meses" ? "gradient-primary" : "btn-outline-premium"}`}
+                >
+                  {checkoutLoading ? <Loader2 className="h-4 w-4 animate-spin mx-auto" /> : (
+                    <>
+                      <span className="block text-xl font-black">{formatPrice(PRECIO_INDIVIDUAL[d])}</span>
+                      <span className="block text-sm">{DURATION_LABELS[d]}</span>
+                    </>
+                  )}
+                </button>
+              ))}
             </div>
-            <p className="text-[10px] text-muted text-center">Pago seguro con MercadoPago · Precios en pesos uruguayos</p>
+            <p className="text-xs text-muted">Pagás en pesos con MercadoPago, a la cotización del momento. <Link href="/planes" className="underline">Ver todos los planes</Link></p>
           </div>
         </div>
       )}
@@ -501,56 +506,13 @@ export default function DashboardPage() {
           { value: weightLost !== null ? `${weightLost > 0 ? "-" : "+"}${Math.abs(weightLost)}` : "-", unit: "kg", label: "Cambio", icon: TrendingUp, color: weightLost && weightLost > 0 ? "text-primary" : "text-foreground" },
           { value: `${daysActive}`, unit: "", label: "Dias", icon: Calendar, color: "text-foreground" },
         ].map(({ value, unit, label, icon: Icon, color }) => (
-          <div key={label} className="card-premium rounded-2xl p-4 text-center">
+          <div key={label} className="card-premium rounded-2xl px-1 py-4 text-center">
             <Icon className="h-4 w-4 text-muted mx-auto mb-2" />
-            <p className={`text-2xl font-black ${color}`}>{value}<span className="text-xs text-muted font-normal ml-0.5">{unit}</span></p>
+            <p className={`text-xl font-black whitespace-nowrap ${color}`}>{value}<span className="text-xs text-muted font-normal ml-0.5">{unit}</span></p>
             <p className="text-[10px] text-muted uppercase tracking-wider mt-1">{label}</p>
           </div>
         ))}
       </div>
-
-      {/* MACROS */}
-      {survey ? (
-        <div className="mb-8">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-sm font-bold uppercase tracking-wider text-muted">Macros Diarios</h2>
-            <Link href="/dashboard/plan?v=nutricion" className="text-xs text-primary font-semibold flex items-center gap-1 hover:underline">
-              Ver plan <ChevronRight className="h-3 w-3" />
-            </Link>
-          </div>
-
-          {/* Calories — large */}
-          <div className="card-premium rounded-2xl p-5 mb-3 flex items-center gap-4">
-            <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center shrink-0">
-              <Flame className="h-7 w-7 text-primary" />
-            </div>
-            <div>
-              <p className="text-3xl font-black text-primary stat-glow">{survey.target_calories.toLocaleString()}</p>
-              <p className="text-xs text-muted">calorias por dia</p>
-            </div>
-          </div>
-
-          {/* P / C / F */}
-          <div className="grid grid-cols-3 gap-3">
-            {[
-              { value: survey.protein, label: "Proteinas", color: "#ef4444", bg: "rgba(239,68,68,0.08)" },
-              { value: survey.carbs, label: "Carbos", color: "#eab308", bg: "rgba(234,179,8,0.08)" },
-              { value: survey.fats, label: "Grasas", color: "#3b82f6", bg: "rgba(59,130,246,0.08)" },
-            ].map(({ value, label, color, bg }) => (
-              <div key={label} className="card-premium rounded-2xl p-4 text-center">
-                <p className="text-2xl font-black" style={{ color }}>{value}<span className="text-xs text-muted font-normal">g</span></p>
-                <p className="text-[10px] text-muted uppercase tracking-wider mt-1">{label}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      ) : (
-        <div className="card-premium rounded-2xl p-8 mb-8 text-center">
-          <Dumbbell className="h-8 w-8 text-primary mx-auto mb-3" />
-          <p className="font-bold">Tu entrenador esta preparando tu plan</p>
-          <p className="text-sm text-muted mt-1">Pronto veras tus macros y plan personalizado.</p>
-        </div>
-      )}
 
       {/* DAILY TIP */}
       {(() => {
@@ -580,30 +542,10 @@ export default function DashboardPage() {
         <MuscleHeatmap trainedMuscles={trainedMuscles} />
       )}
 
-      {/* QUICK ACTIONS — full width buttons */}
-      <div className="space-y-3 mb-8">
-        {[
-          { href: "/dashboard/plan?v=entrenamiento", icon: Dumbbell, title: "Entrenamiento", sub: "Tu rutina personalizada", color: "text-primary", bg: "bg-primary/10" },
-          { href: "/dashboard/plan?v=nutricion", icon: UtensilsCrossed, title: "Nutricion", sub: "Tus comidas y macros", color: "text-amber-400", bg: "bg-amber-400/10" },
-          { href: "/dashboard/progreso", icon: TrendingUp, title: "Mi Progreso", sub: "Peso, medidas y fotos", color: "text-blue-400", bg: "bg-blue-400/10" },
-        ].map(({ href, icon: Icon, title, sub, color, bg }) => (
-          <Link key={href} href={href} className="card-premium rounded-2xl p-4 flex items-center gap-4 group block">
-            <div className={`w-12 h-12 rounded-xl ${bg} flex items-center justify-center shrink-0`}>
-              <Icon className={`h-6 w-6 ${color}`} />
-            </div>
-            <div className="flex-1">
-              <p className="font-bold text-sm group-hover:text-primary transition-colors">{title}</p>
-              <p className="text-xs text-muted">{sub}</p>
-            </div>
-            <ArrowRight className="h-4 w-4 text-muted group-hover:text-primary group-hover:translate-x-1 transition-all" />
-          </Link>
-        ))}
-      </div>
-
       {/* TRAINER — inline, subtle */}
       <div className="flex items-center gap-4 py-4 border-t border-card-border/50">
         <div className="w-10 h-10 rounded-full overflow-hidden bg-card-bg shrink-0">
-          <img src="/logo-pablo.jpg" alt="PS" className="w-full h-full object-contain" style={{ filter: "invert(1)", mixBlendMode: "screen" }} />
+          <img src="/icons/app-192.png" alt="" className="w-full h-full object-contain" />
         </div>
         <div className="flex-1">
           <p className="text-sm font-bold">Pablo Scarlatto</p>

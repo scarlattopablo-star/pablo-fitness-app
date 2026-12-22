@@ -1,7 +1,7 @@
 import type { Plan } from '@/types';
 
 // Precio en dolares, igual para todos los planes individuales.
-const PRECIO_INDIVIDUAL: Plan['prices'] = { '1-mes': 150, '3-meses': 350, '6-meses': 540, '1-ano': 900, '30-dias': 0 };
+export const PRECIO_INDIVIDUAL: Plan['prices'] = { '1-mes': 150, '3-meses': 350, '6-meses': 540, '1-ano': 900, '30-dias': 0 };
 
 export const PLANS: Plan[] = [
   {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo, Suspense } from "react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Dumbbell, UtensilsCrossed, Info, Play, X, Loader2, Target, Save, Check, RefreshCw, ChefHat, Clock, ShoppingCart, Wallet, Pill } from "lucide-react";
 import RestTimer from "@/components/rest-timer";
 import { suggestRecipe, generateCookingSteps, type Recipe } from "@/lib/recipes-database";
@@ -77,11 +77,15 @@ const OBJECTIVE_LABELS: Record<string, string> = {
 
 function PlanContent() {
   const searchParams = useSearchParams();
+  const router = useRouter();
   const initialView = (searchParams.get("v") === "entrenamiento" || searchParams.get("v") === "nutricion")
     ? searchParams.get("v") as "entrenamiento" | "nutricion"
     : "overview";
   const { user, subscription, isExpired, hasActiveSubscription, loading: authLoading } = useAuth();
   const [view, setView] = useState<"overview" | "entrenamiento" | "nutricion">(initialView);
+  // La barra de abajo cambia ?v= sin salir de esta pantalla
+  const [lastView, setLastView] = useState(initialView);
+  if (lastView !== initialView) { setLastView(initialView); setView(initialView); }
   const [selectedExercise, setSelectedExercise] = useState<string | null>(null);
   const [mealPlan, setMealPlan] = useState<{ meals: MealPlanMeal[]; importantNotes: string[] } | null>(null);
   const [dietaryRestrictions, setDietaryRestrictions] = useState<string[]>([]);
@@ -614,20 +618,20 @@ function PlanContent() {
             <p className="text-sm text-muted mb-4">{planDescription}</p>
             <div className="grid grid-cols-4 gap-2">
               <div className="bg-card-bg rounded-lg p-2 text-center">
-                <p className="text-lg font-black text-primary">{macros.calories.toLocaleString()}</p>
-                <p className="text-[9px] text-muted">KCAL/DIA</p>
+                <p className="text-lg font-black text-primary">{macros.calories.toLocaleString("es-UY")}</p>
+                <p className="text-[9px] text-muted">kcal/día</p>
               </div>
               <div className="bg-card-bg rounded-lg p-2 text-center">
                 <p className="text-lg font-black text-red-400">{macros.protein}g</p>
-                <p className="text-[9px] text-muted">PROTEINAS</p>
+                <p className="text-[9px] text-muted">proteína</p>
               </div>
               <div className="bg-card-bg rounded-lg p-2 text-center">
                 <p className="text-lg font-black text-yellow-400">{macros.carbs}g</p>
-                <p className="text-[9px] text-muted">CARBOS</p>
+                <p className="text-[9px] text-muted">carbos</p>
               </div>
               <div className="bg-card-bg rounded-lg p-2 text-center">
                 <p className="text-lg font-black text-blue-400">{macros.fats}g</p>
-                <p className="text-[9px] text-muted">GRASAS</p>
+                <p className="text-[9px] text-muted">grasas</p>
               </div>
             </div>
           </div>
@@ -635,7 +639,7 @@ function PlanContent() {
           {/* Plan Buttons */}
           <div className="space-y-3">
             <button
-              onClick={() => setView("entrenamiento")}
+              onClick={() => router.push("/dashboard/plan?v=entrenamiento")}
               className="w-full glass-card rounded-2xl p-5 flex items-center gap-4 hover:border-primary/30 transition-colors text-left"
             >
               <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
@@ -649,7 +653,7 @@ function PlanContent() {
             </button>
 
             <button
-              onClick={() => setView("nutricion")}
+              onClick={() => router.push("/dashboard/plan?v=nutricion")}
               className="w-full glass-card rounded-2xl p-5 flex items-center gap-4 hover:border-primary/30 transition-colors text-left"
             >
               <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
@@ -668,17 +672,13 @@ function PlanContent() {
       {/* TRAINING */}
       {view === "entrenamiento" && (
         <div>
-          <button
-            onClick={() => setView("overview")}
-            className="flex items-center gap-2 text-muted hover:text-white mb-4 transition-colors text-sm"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Volver a mi plan
-          </button>
-          <h2 className="text-xl font-black mb-4 flex items-center gap-2">
-            <Dumbbell className="h-5 w-5 text-primary" />
-            Plan de Entrenamiento
-          </h2>
+          <div className="app-cabecera">
+            <button onClick={() => router.push("/dashboard/plan")} className="volver flex items-center gap-1 text-sm">
+              <ArrowLeft className="h-4 w-4" /> Mi plan
+            </button>
+            <h1>Entrenamiento</h1>
+            <p>{trainingPlan.length} días de entrenamiento</p>
+          </div>
           <div className="space-y-4">
             {trainingPlan.map((day) => {
               const isSession = activeSession === day.day;
@@ -716,7 +716,7 @@ function PlanContent() {
                         return (
                           <div key={i} className="p-3 flex items-center gap-3">
                             {exGif && (
-                              <button onClick={() => setExpandedGif({ src: exGif, name: ex.name })} className="w-11 h-11 rounded-xl overflow-hidden flex-shrink-0 bg-white/10 hover:ring-2 hover:ring-primary/50 transition-all">
+                              <button onClick={() => setExpandedGif({ src: exGif, name: ex.name })} className="w-14 h-14 rounded-xl overflow-hidden flex-shrink-0 bg-white/10 hover:ring-2 hover:ring-primary/50 transition-all">
                                 <img src={exGif} alt={ex.name} className="w-full h-full object-cover" loading="lazy" />
                               </button>
                             )}
@@ -782,7 +782,7 @@ function PlanContent() {
                             <div key={i} className={`rounded-xl p-3 transition-colors ${allSetsComplete ? "bg-emerald-500/10 border border-emerald-500/20" : "bg-card-bg"}`}>
                               <div className="flex items-center gap-3 mb-2">
                                 {(() => { const gif = getExerciseGif(ex.id); return gif ? (
-                                  <button onClick={() => setExpandedGif({ src: gif, name: ex.name })} className="w-11 h-11 rounded-xl overflow-hidden flex-shrink-0 bg-white/10 hover:ring-2 hover:ring-primary/50 transition-all">
+                                  <button onClick={() => setExpandedGif({ src: gif, name: ex.name })} className="w-14 h-14 rounded-xl overflow-hidden flex-shrink-0 bg-white/10 hover:ring-2 hover:ring-primary/50 transition-all">
                                     <img src={gif} alt={ex.name} className="w-full h-full object-cover" loading="lazy" />
                                   </button>
                                 ) : null; })()}
@@ -816,9 +816,9 @@ function PlanContent() {
                                   <div key={si} className={`flex items-center gap-2 rounded-lg px-1 py-0.5 transition-colors ${s.completed ? "bg-emerald-500/5" : ""}`}>
                                     <button
                                       onClick={() => toggleSetComplete(ex.id, si, ex.rest)}
-                                      className={`w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition-colors ${s.completed ? "bg-emerald-500 border-emerald-500" : "border-card-border hover:border-primary"}`}
+                                      className={`w-9 h-9 rounded-md border flex items-center justify-center shrink-0 transition-colors ${s.completed ? "bg-emerald-500 border-emerald-500" : "border-card-border hover:border-primary"}`}
                                     >
-                                      {s.completed && <Check className="h-3 w-3 text-black" />}
+                                      {s.completed && <Check className="h-5 w-5 text-black" />}
                                     </button>
                                     <span className="text-[10px] text-muted w-4 shrink-0">S{s.set}</span>
                                     <input
@@ -827,7 +827,7 @@ function PlanContent() {
                                       value={s.weight || ""}
                                       onChange={e => updateSessionSet(ex.id, si, "weight", Number(e.target.value))}
                                       placeholder="kg"
-                                      className={`flex-1 bg-background border border-card-border rounded-lg px-2.5 py-1.5 text-sm focus:outline-none focus:border-primary ${s.completed ? "opacity-60" : ""}`}
+                                      className={`flex-1 min-w-0 bg-background border border-card-border rounded-lg px-2.5 py-1.5 text-sm focus:outline-none focus:border-primary ${s.completed ? "opacity-60" : ""}`}
                                     />
                                     <span className="text-[10px] text-muted">x</span>
                                     <input
@@ -887,17 +887,13 @@ function PlanContent() {
       {/* NUTRITION */}
       {view === "nutricion" && mealPlan && (
         <div>
-          <button
-            onClick={() => setView("overview")}
-            className="flex items-center gap-2 text-muted hover:text-white mb-4 transition-colors text-sm"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Volver a mi plan
-          </button>
-          <h2 className="text-xl font-black mb-4 flex items-center gap-2">
-            <UtensilsCrossed className="h-5 w-5 text-primary" />
-            Plan de Nutricion
-          </h2>
+          <div className="app-cabecera">
+            <button onClick={() => router.push("/dashboard/plan")} className="volver flex items-center gap-1 text-sm">
+              <ArrowLeft className="h-4 w-4" /> Mi plan
+            </button>
+            <h1>Comidas</h1>
+            <p>{macros.calories.toLocaleString("es-UY")} kcal por día</p>
+          </div>
 
           {/* F2 + F4: sub-tabs Plan / Compra / Presupuesto / Suplementos */}
           <div className="flex gap-2 mb-4 overflow-x-auto">
@@ -1145,7 +1141,7 @@ function PlanContent() {
                   </div>
                   <div className="text-center p-3 rounded-xl bg-yellow-500/10">
                     <p className="text-lg font-black text-yellow-400">{dCarbs}g</p>
-                    <p className="text-[10px] text-muted">Carbohidratos</p>
+                    <p className="text-[10px] text-muted">Carbos</p>
                     <p className="text-[10px] text-yellow-400/70">{cPct}%</p>
                   </div>
                   <div className="text-center p-3 rounded-xl bg-blue-500/10">

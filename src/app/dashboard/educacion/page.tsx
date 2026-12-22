@@ -416,8 +416,9 @@ export default function EducacionPage() {
     : ARTICLES.filter(a => a.category === selectedCategory);
 
   return (
-    <div className="max-w-2xl mx-auto">
-      <Link href="/dashboard" className="flex items-center gap-2 text-muted hover:text-white mb-4 transition-colors text-sm">
+    <div className="max-w-2xl">
+      <div className="app-cabecera">
+        <Link href="/dashboard" className="flex items-center gap-2 text-muted hover:text-white mb-4 transition-colors text-sm">
         <ArrowLeft className="h-4 w-4" />
         Volver
       </Link>
@@ -427,6 +428,7 @@ export default function EducacionPage() {
         Aprende
       </h1>
       <p className="text-sm text-muted mb-6">Mejora tu conocimiento para mejores resultados</p>
+      </div>
 
       {/* Category filters */}
       <div className="flex gap-2 overflow-x-auto pb-2 mb-6 scrollbar-thin">

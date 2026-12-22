@@ -1,0 +1,107 @@
+/* App de alumnos: usa el estilo rojo de la web (src/app/tema.css) con textos mas chicos
+   y las piezas propias de la app (cabecera, barra de abajo, portada). */
+.tema.app {
+  --text-xs: 13px;
+  --text-sm: 15px;
+  --text-base: 17px;
+  --pad: 16px;
+  --font-heading: var(--slab);
+  font-size: 17px;
+  --linea: #14111022;
+  --musculo-0: #e6e1dc;
+  --musculo-1: #f0897f;
+  --musculo-2: var(--red);
+}
+@media (min-width: 640px) { .tema.app { --pad: 24px; } }
+@media (min-width: 1024px) { .tema.app { --pad: 32px; } }
+.tema.app [class*="text-[9px]"], .tema.app [class*="text-[10px]"], .tema.app [class*="text-[11px]"] { font-size: 12.5px; letter-spacing: 0; }
+.tema.app .uppercase { text-transform: none; letter-spacing: 0; }
+.tema.app .font-black { font-family: var(--slab); font-weight: 400; }
+.tema.app .font-bold { font-weight: 600; }
+.tema.app .border-card-border\/50, .tema.app .border-card-border\/30, .tema.app .border-white\/5, .tema.app .divide-card-border\/30 > * { border-color: #14111033; }
+
+/* Tonos que el diseño oscuro usaba sobre negro */
+.tema.app .bg-white\/5, .tema.app .bg-white\/\[0\.02\] { background: #1411100a; }
+.tema.app .bg-white\/10, .tema.app .hover\:bg-white\/10:hover { background: #14111014; }
+.tema.app .bg-white\/20 { background: #14111026; }
+.tema.app .text-white\/70, .tema.app .text-white\/80 { color: var(--muted); }
+.tema.app .text-blue-400, .tema.app .text-purple-400 { color: var(--ink); }
+.tema.app .text-orange-400, .tema.app .text-rose-400, .tema.app .text-red-400\/70 { color: var(--primary); }
+.tema.app .text-yellow-500, .tema.app .text-yellow-400\/70 { color: #7a5200; }
+.tema.app .text-gray-300, .tema.app .text-blue-400\/70 { color: var(--muted); }
+.tema.app [class*="bg-blue-500/10"], .tema.app [class*="bg-blue-400/10"], .tema.app [class*="bg-purple-400/10"] { background: #14111014; }
+.tema.app [class*="bg-amber-500/"], .tema.app [class*="bg-amber-400/"], .tema.app [class*="bg-yellow-500/"], .tema.app [class*="bg-warning/"], .tema.app [class*="bg-accent/1"] { background: #fff0b8; }
+.tema.app [class*="bg-emerald-500/"], .tema.app [class*="bg-emerald-400/"] { background: #fff0b8; }
+.tema.app [class*="border-emerald-500/"], .tema.app [class*="border-amber-"], .tema.app [class*="border-yellow-500/"], .tema.app [class*="border-warning/"], .tema.app [class*="border-accent/"], .tema.app [class*="border-primary/"] { border-color: var(--ink); }
+/* Hecho / completado: negro con tilde blanca */
+.tema.app .bg-emerald-500, .tema.app .bg-emerald-400, .tema.app .hover\:bg-emerald-400:hover { background-color: var(--ink); color: #fff; }
+.tema.app .bg-emerald-500 .text-black, .tema.app .bg-emerald-500 .text-white, .tema.app .bg-emerald-500.text-black { color: #fff; }
+.tema.app .border-emerald-500 { border-color: var(--ink); }
+.tema.app .bg-warning.text-black { background: var(--ink); color: #fff; }
+/* Sobre fondos oscuros el texto vuelve a ser blanco */
+.tema.app [class*="bg-black/9"] > .text-white, .tema.app [class*="bg-black/8"] > .text-white,
+.tema.app [class*="bg-black/9"] > :not(.glass-card):not([class*="bg-"]) > .text-white,
+.tema.app [class*="bg-black/8"] > :not(.glass-card):not([class*="bg-"]) > .text-white,
+.tema.app [class*="bg-black/6"].text-white, .tema.app [class*="bg-black/7"].text-white { color: #fff; }
+
+.tema.app .rounded-full:not(.w-2):not(.online-dot):not(.offline-dot):not(.animate-pulse) { border-radius: 0; }
+.tema.app .card-premium.p-3 { border-width: 2px; }
+.tema.app img[src*="exercises/gifs"] { background: #fff; }
+.tema.app input:not([type="checkbox"]):not([type="range"]), .tema.app textarea, .tema.app select { background: #fff; border: 2px solid var(--ink); color: var(--ink); }
+.tema.app .gradient-primary { background: var(--ink); }
+.tema.app .text-black\/50 { color: #ffffffb0; }
+
+/* Franja roja con el titulo de cada pantalla, pegada a la barra de arriba */
+.app-cabecera { background: var(--red); margin: calc(var(--pad) * -1) calc(var(--pad) * -1) 20px; padding: 14px var(--pad) 20px; --muted: var(--ink); --primary: var(--ink); --accent: var(--ink); }
+.tema.app .app-cabecera h1, .tema.app .app-cabecera h2 { font-size: 36px; margin: 0; }
+.tema.app .app-cabecera p { font-weight: 600; margin: 4px 0 0; }
+.tema.app .app-cabecera a, .tema.app .app-cabecera .volver { color: var(--ink); font-weight: 600; margin-bottom: 8px; }
+.app-cabecera h1 svg, .app-cabecera h2 svg { display: none; }
+
+.app-barra { background: var(--red); color: var(--ink); }
+.app-barra .logo { height: 44px; width: auto; }
+.app-menu { background: #fff; border-bottom: 4px solid var(--ink); max-height: calc(100dvh - 60px); overflow-y: auto; }
+
+.app-abajo { position: fixed; z-index: 45; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(5, 1fr); background: #fff; border-top: 3px solid var(--ink); padding: 5px 5px calc(5px + env(safe-area-inset-bottom)); }
+.app-abajo a { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 7px 0 6px; font-size: 13px; line-height: 1.2; font-weight: 600; color: var(--ink); }
+.app-abajo a[aria-current] { background: var(--ink); color: #fff; }
+.app-abajo svg { width: 22px; height: 22px; }
+.app-lateral { background: #fff; border-right: 3px solid var(--ink); }
+.app-lateral a[aria-current] { background: var(--ink); color: #fff; font-weight: 600; }
+@media (min-width: 768px) { .app-abajo { display: none; } }
+
+/* Portada del inicio */
+.app-hero { position: relative; overflow: hidden; background: var(--red); color: var(--ink); margin: calc(var(--pad) * -1) calc(var(--pad) * -1) 0; padding: 14px var(--pad) 22px; }
+.app-hero > * { position: relative; }
+.app-hero .pablo { position: absolute; right: -52px; top: 0; width: 212px; max-width: none; }
+.app-hero .saludo { font-size: 19px; font-weight: 600; }
+.tema.app .app-hero h1 { font-size: clamp(34px, 11.5vw, 47px); max-width: 5.6em; margin: 4px 0 8px; overflow-wrap: normal; }
+.app-hero h1 span { display: block; color: #fff; font-size: .72em; }
+.app-hero .meta { max-width: 9.5em; font-size: 18px; font-weight: 600; min-height: 4.4em; }
+.app-cta { display: flex; align-items: center; justify-content: center; min-height: 54px; margin-top: 18px; background: var(--ink); color: #fff; font-size: 20px; font-weight: 600; }
+.app-cta:hover { background: var(--yellow); color: var(--ink); }
+.app-franja { margin: 0 calc(var(--pad) * -1); padding: 20px var(--pad); }
+.app-franja.amarilla { background: var(--yellow); --muted: var(--ink); }
+.tema.app .app-franja h2 { font-size: 25px; margin-bottom: 12px; }
+.app-semana { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; font-weight: 600; max-width: 460px; }
+.app-semana i { display: grid; place-items: center; height: 42px; margin-top: 4px; border: 2px solid var(--ink); }
+.app-semana .hoy i { background: var(--red); }
+.app-semana .hecho i { background: var(--ink); color: #fff; }
+.app-kcal { font-size: 20px; }
+.app-kcal b { font: 400 42px/1.05 var(--slab); }
+.app-macros { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 10px; border-top: 2px solid var(--ink); padding-top: 10px; }
+.app-macros b { display: block; font: 400 24px/1.1 var(--slab); }
+
+.app-novedad { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 16px; background: #141110cc; overflow-y: auto; }
+.app-novedad > div { width: 100%; max-width: 420px; background: #fff; border: 4px solid var(--ink); }
+.app-novedad header { background: var(--red); padding: 20px; display: flex; gap: 16px; align-items: center; }
+.app-novedad header img { width: 72px; height: 72px; border: 2px solid var(--ink); }
+.tema.app .app-novedad h2 { font-size: 29px; }
+.app-novedad section { padding: 18px 20px 20px; display: grid; gap: 12px; }
+.app-novedad ol { list-style: decimal; padding-left: 20px; }
+.app-novedad .app-cta { margin: 4px 0 0; width: 100%; }
+.tema.app .bg-accent { background: var(--ink); color: #fff; }
+.tema.app .text-emerald-400 { color: var(--primary); }
+.tema.app .app-abajo button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 7px 0 6px; font-size: 13px; line-height: 1.2; font-weight: 600; }
+.tema.app .grid-cols-4 > .p-2 { padding: 8px 0; }
+.tema.app .shadow-lg { box-shadow: none; }

@@ -217,7 +217,7 @@ export default function EntrenamientoPage() {
   return (
     <div>
       <OfflineBanner />
-      <div className="flex items-center justify-between mb-6">
+      <div className="app-cabecera flex items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-black">Mis Pesos</h1>
           <p className="text-muted text-sm">Registra los pesos de cada ejercicio</p>
@@ -282,12 +282,12 @@ export default function EntrenamientoPage() {
                       <div className="mt-3 mb-3">
                         <ResponsiveContainer width="100%" height={80}>
                           <BarChart data={chartData}>
-                            <XAxis dataKey="date" tick={{ fontSize: 8, fill: "#888" }} />
+                            <XAxis dataKey="date" tick={{ fontSize: 8, fill: "var(--muted)" }} />
                             <Tooltip
-                              contentStyle={{ background: "#1a1a2e", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "8px", fontSize: "11px" }}
+                              contentStyle={{ background: "var(--card-bg)", border: "1px solid var(--card-border)", borderRadius: "8px", fontSize: "11px" }}
                               formatter={(value) => [`${value} kg`, "Peso"]}
                             />
-                            <Bar dataKey="peso" fill="#00f593" radius={[4, 4, 0, 0]} />
+                            <Bar dataKey="peso" fill="var(--primary)" radius={[4, 4, 0, 0]} />
                           </BarChart>
                         </ResponsiveContainer>
                       </div>

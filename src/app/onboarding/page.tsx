@@ -4,7 +4,6 @@ import { useState, useCallback, useEffect, Suspense } from "react";
 import { motion, AnimatePresence, type PanInfo } from "framer-motion";
 import { Dumbbell, Users, TrendingUp, Rocket, ChevronRight, ChevronLeft, UtensilsCrossed } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { GymRatLogo } from "@/components/gymrat-logo";
 
 // --- SPLASH SCREEN (photo + animated logo, fades into carousel) ---
 
@@ -39,7 +38,7 @@ function SplashScreen({ onFinish }: { onFinish: () => void }) {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.3, duration: 0.8 }}
         >
-          <GymRatLogo animated size="lg" />
+          <img src="/images/landing/logo-negro.webp" alt="Pablo Scarlatto" className="w-40 h-auto" />
         </motion.div>
 
         {/* Tagline */}
@@ -210,7 +209,7 @@ function OnboardingContent() {
 
       {/* Logo fixed top */}
       <div className="pt-6 flex justify-center relative z-10">
-        <GymRatLogo size="sm" />
+        <img src="/images/landing/logo-negro.webp" alt="Pablo Scarlatto" className="w-40 h-auto" />
       </div>
 
       {/* Main content */}

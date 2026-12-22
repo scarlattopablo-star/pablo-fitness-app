@@ -1,12 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   Dumbbell, LayoutDashboard, ClipboardList, TrendingUp,
-  User, BookOpen, LogOut, Menu, X, Download, Smartphone, Share, MessageCircle, Gift, Trophy, Clock, Crown, GraduationCap, Users,
+  User, BookOpen, House, UtensilsCrossed, LogOut, Menu, X, Download, Smartphone, Share, MessageCircle, Gift, Trophy, Clock, Crown, GraduationCap, Users,
 } from "lucide-react";
-import { useState, useEffect, useRef } from "react";
+import { Suspense, useState, useEffect, useRef } from "react";
 import { InstagramIcon } from "@/components/icons";
 import { useAuth } from "@/lib/auth-context";
 import { getPhotoUrl } from "@/lib/upload-photo";
@@ -16,6 +16,9 @@ import ChatNotificationToast, { triggerChatNotification } from "@/components/cha
 import WhatsAppButton from "@/components/whatsapp-button";
 import AchievementToast from "@/components/achievement-toast";
 import { PresenceProvider } from "@/hooks/use-presence";
+import { NovedadApp } from "@/components/novedad-app";
+import { fuentesWeb } from "@/lib/fuentes-web";
+import "./app.css";
 
 const NAV_ITEMS = [
   { href: "/dashboard", icon: LayoutDashboard, label: "Resumen" },
@@ -28,6 +31,33 @@ const NAV_ITEMS = [
   { href: "/dashboard/referidos", icon: Gift, label: "Invitar" },
   { href: "/dashboard/perfil", icon: User, label: "Perfil" },
 ];
+
+// Barra de abajo en el celular: lo que se usa todos los dias. El resto esta en el menu.
+const NAV_ABAJO = [
+  { href: "/dashboard", icon: House, label: "Inicio" },
+  { href: "/dashboard/plan?v=entrenamiento", icon: Dumbbell, label: "Entreno" },
+  { href: "/dashboard/plan?v=nutricion", icon: UtensilsCrossed, label: "Comidas" },
+  { href: "/dashboard/progreso", icon: TrendingUp, label: "Progreso" },
+];
+
+function BarraAbajo() {
+  const pathname = usePathname();
+  const vista = useSearchParams().get("v");
+  return (
+    <nav className="app-abajo" aria-label="Principal">
+      {NAV_ABAJO.map(({ href, icon: Icon, label }) => {
+        const [ruta, query] = href.split("?v=");
+        const activa = pathname === ruta && (!query || query === vista);
+        return (
+          <Link key={href} href={href} aria-current={activa ? "page" : undefined}>
+            <Icon /> {label}
+          </Link>
+        );
+      })}
+      <WhatsAppButton variant="barra" />
+    </nav>
+  );
+}
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -193,14 +223,17 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   if (blocked) return null;
 
+  // En una conversacion abierta el teclado y el mensaje ocupan el lugar de la barra
+  const enChat = /^\/dashboard\/chat\/./.test(pathname);
+
   return (
-    <div className="min-h-screen flex">
+    <div className={`tema app min-h-screen flex ${fuentesWeb}`}>
       {/* SIDEBAR Desktop — slim, elegant */}
-      <aside className="hidden md:flex w-60 flex-col fixed h-screen border-r border-card-border/50 bg-background">
+      <aside className="hidden md:flex w-60 flex-col fixed h-screen app-lateral">
         {/* Logo */}
         <div className="p-5 pb-4">
           <Link href="/" className="flex items-center">
-            <img src="/logo-pablo.jpg" alt="Pablo Scarlatto" className="h-28 w-auto" style={{ filter: "invert(1)", mixBlendMode: "screen" }} />
+            <img src="/images/landing/logo-negro.webp" alt="Pablo Scarlatto" className="w-44 h-auto" />
           </Link>
         </div>
 
@@ -234,9 +267,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               <Link
                 key={item.href}
                 href={item.href}
+                aria-current={isActive ? "page" : undefined}
                 className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-all ${
                   isActive
-                    ? "text-primary font-semibold nav-active"
+                    ? "font-semibold"
                     : "text-muted hover:text-foreground"
                 }`}
               >
@@ -290,17 +324,17 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       </aside>
 
       {/* MOBILE NAV — clean */}
-      <div className="md:hidden fixed top-0 w-full z-50 backdrop-blur-md bg-background/80 border-b border-card-border/50">
-        <div className="px-4 h-14 flex items-center justify-between">
+      <div className="md:hidden fixed top-0 w-full z-50 app-barra">
+        <div className="px-4 h-15 flex items-center justify-between">
           <Link href="/" className="flex items-center">
-            <img src="/logo-pablo.jpg" alt="Pablo Scarlatto" className="h-16 w-auto" style={{ filter: "invert(1)", mixBlendMode: "screen" }} />
+            <img src="/images/landing/logo-negro.webp" alt="Pablo Scarlatto" className="logo" />
           </Link>
-          <button onClick={() => setMenuOpen(!menuOpen)}>
-            {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          <button onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"} aria-expanded={menuOpen} className="p-2 -mr-2">
+            {menuOpen ? <X className="h-7 w-7" /> : <Menu className="h-7 w-7" />}
           </button>
         </div>
         {menuOpen && (
-          <nav className="p-3 space-y-0.5 border-t border-card-border/50 bg-background">
+          <nav className="p-3 space-y-0.5 app-menu">
             {profile && (
               <div className="px-3 py-2.5 mb-2">
                 <p className="text-sm font-medium">{profile.full_name}</p>
@@ -376,7 +410,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       )}
 
       {/* MAIN */}
-      <main className="flex-1 md:ml-60 pt-14 md:pt-0">
+      <main className={`flex-1 min-w-0 md:ml-60 pt-15 md:pt-0 ${enChat ? "" : "pb-20 md:pb-0"}`}>
         {/* Grace period banner (clientes viejos sin acceso vigente) */}
         {inGracePeriod && (
           <div className="bg-warning/10 border-b border-warning/30 px-4 py-3">
@@ -424,8 +458,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         </PresenceProvider>
       </main>
 
+      {!enChat && <Suspense><BarraAbajo /></Suspense>}
+      <NovedadApp />
+
       {/* WhatsApp floating button */}
-      <WhatsAppButton />
+      {!enChat && <WhatsAppButton className="max-md:hidden" />}
 
       {/* In-app notification toasts */}
       <ChatNotificationToast />

@@ -7,8 +7,8 @@ import { fuentesWeb } from "@/lib/fuentes-web";
 
 export function CookieBanner() {
   const [visible, setVisible] = useState(false);
-  // En la web publica usa el estilo rojo; en el panel, el de siempre
-  const enPanel = /^\/(dashboard|admin|entrenador|onboarding)(\/|$)/.test(usePathname() ?? "");
+  // En la web publica y la app usa el estilo rojo; en el admin, el de siempre
+  const enPanel = /^\/(admin|entrenador)(\/|$)/.test(usePathname() ?? "");
 
   useEffect(() => {
     const consent = localStorage.getItem("cookie-consent");

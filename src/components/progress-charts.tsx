@@ -28,8 +28,8 @@ interface MacrosData {
 }
 
 const TOOLTIP_STYLE = {
-  contentStyle: { background: "#1a1a2e", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "8px", fontSize: "12px" },
-  labelStyle: { color: "#888" },
+  contentStyle: { background: "var(--card-bg)", border: "1px solid var(--card-border)", borderRadius: "8px", fontSize: "12px" },
+  labelStyle: { color: "var(--muted)" },
 };
 
 const MEASUREMENT_COLORS: Record<string, string> = {
@@ -65,11 +65,11 @@ export function WeightChart({ entries, initialWeight }: { entries: ProgressEntry
       <p className="text-xs font-bold text-muted mb-3">Evolucion de Peso</p>
       <ResponsiveContainer width="100%" height={200}>
         <LineChart data={data}>
-          <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
-          <XAxis dataKey="date" tick={{ fontSize: 10, fill: "#888" }} />
-          <YAxis domain={["dataMin - 1", "dataMax + 1"]} tick={{ fontSize: 10, fill: "#888" }} width={40} />
-          <Tooltip {...TOOLTIP_STYLE} itemStyle={{ color: "#00f593" }} formatter={(value) => [`${value} kg`, "Peso"]} />
-          <Line type="monotone" dataKey="peso" stroke="#00f593" strokeWidth={2.5} dot={{ fill: "#00f593", r: 4 }} activeDot={{ r: 6 }} />
+          <CartesianGrid strokeDasharray="3 3" stroke="var(--linea)" />
+          <XAxis dataKey="date" tick={{ fontSize: 10, fill: "var(--muted)" }} />
+          <YAxis domain={["dataMin - 1", "dataMax + 1"]} tick={{ fontSize: 10, fill: "var(--muted)" }} width={40} />
+          <Tooltip {...TOOLTIP_STYLE} itemStyle={{ color: "var(--primary)" }} formatter={(value) => [`${value} kg`, "Peso"]} />
+          <Line type="monotone" dataKey="peso" stroke="var(--primary)" strokeWidth={2.5} dot={{ fill: "var(--primary)", r: 4 }} activeDot={{ r: 6 }} />
         </LineChart>
       </ResponsiveContainer>
     </div>
@@ -91,9 +91,9 @@ export function MeasurementsLineChart({ entries }: { entries: ProgressEntry[] })
       <p className="text-xs font-bold text-muted mb-3">Medidas Corporales en el Tiempo</p>
       <ResponsiveContainer width="100%" height={200}>
         <LineChart data={data}>
-          <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
-          <XAxis dataKey="date" tick={{ fontSize: 10, fill: "#888" }} />
-          <YAxis tick={{ fontSize: 10, fill: "#888" }} width={40} />
+          <CartesianGrid strokeDasharray="3 3" stroke="var(--linea)" />
+          <XAxis dataKey="date" tick={{ fontSize: 10, fill: "var(--muted)" }} />
+          <YAxis tick={{ fontSize: 10, fill: "var(--muted)" }} width={40} />
           <Tooltip {...TOOLTIP_STYLE} />
           <Legend wrapperStyle={{ fontSize: "10px" }} />
           {Object.entries(MEASUREMENT_COLORS).map(([key, color]) => (
@@ -130,13 +130,13 @@ export function MeasurementsBarChart({ entries }: { entries: ProgressEntry[] }) 
       <p className="text-xs font-bold text-muted mb-3">Medidas: Inicio vs Actual (cm)</p>
       <ResponsiveContainer width="100%" height={200}>
         <BarChart data={data} barGap={2}>
-          <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
-          <XAxis dataKey="name" tick={{ fontSize: 10, fill: "#888" }} />
-          <YAxis tick={{ fontSize: 10, fill: "#888" }} width={35} />
+          <CartesianGrid strokeDasharray="3 3" stroke="var(--linea)" />
+          <XAxis dataKey="name" tick={{ fontSize: 10, fill: "var(--muted)" }} />
+          <YAxis tick={{ fontSize: 10, fill: "var(--muted)" }} width={35} />
           <Tooltip {...TOOLTIP_STYLE} />
           <Legend wrapperStyle={{ fontSize: "10px" }} />
           <Bar dataKey="inicial" fill="#6b7280" name="Inicio" radius={[4, 4, 0, 0]} />
-          <Bar dataKey="actual" fill="#00f593" name="Actual" radius={[4, 4, 0, 0]} />
+          <Bar dataKey="actual" fill="var(--primary)" name="Actual" radius={[4, 4, 0, 0]} />
         </BarChart>
       </ResponsiveContainer>
     </div>
@@ -168,13 +168,13 @@ export function MeasurementsChangeChart({ entries }: { entries: ProgressEntry[] 
       <p className="text-xs font-bold text-muted mb-3">Cambio por Medida (cm)</p>
       <ResponsiveContainer width="100%" height={data.length * 45 + 30}>
         <BarChart data={data} layout="vertical" margin={{ left: 10 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
-          <XAxis type="number" tick={{ fontSize: 10, fill: "#888" }} />
-          <YAxis type="category" dataKey="name" tick={{ fontSize: 11, fill: "#ccc" }} width={60} />
+          <CartesianGrid strokeDasharray="3 3" stroke="var(--linea)" />
+          <XAxis type="number" tick={{ fontSize: 10, fill: "var(--muted)" }} />
+          <YAxis type="category" dataKey="name" tick={{ fontSize: 11, fill: "var(--foreground)" }} width={60} />
           <Tooltip {...TOOLTIP_STYLE} formatter={(value) => [`${Number(value) > 0 ? "+" : ""}${value} cm`, "Cambio"]} />
           <Bar dataKey="cambio" radius={[0, 4, 4, 0]}>
             {data.map((entry, i) => (
-              <Cell key={i} fill={entry.cambio <= 0 ? "#00f593" : "#ef4444"} />
+              <Cell key={i} fill={entry.cambio <= 0 ? "var(--primary)" : "#ef4444"} />
             ))}
           </Bar>
         </BarChart>
@@ -250,13 +250,13 @@ export function WeightChangeBarChart({ entries }: { entries: ProgressEntry[] }) 
       <p className="text-xs font-bold text-muted mb-3">Cambio de Peso por Registro (kg)</p>
       <ResponsiveContainer width="100%" height={180}>
         <BarChart data={data}>
-          <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
-          <XAxis dataKey="date" tick={{ fontSize: 10, fill: "#888" }} />
-          <YAxis tick={{ fontSize: 10, fill: "#888" }} width={35} />
+          <CartesianGrid strokeDasharray="3 3" stroke="var(--linea)" />
+          <XAxis dataKey="date" tick={{ fontSize: 10, fill: "var(--muted)" }} />
+          <YAxis tick={{ fontSize: 10, fill: "var(--muted)" }} width={35} />
           <Tooltip {...TOOLTIP_STYLE} formatter={(value) => [`${Number(value) > 0 ? "+" : ""}${value} kg`, "Cambio"]} />
           <Bar dataKey="cambio" radius={[4, 4, 0, 0]}>
             {data.map((entry, i) => (
-              <Cell key={`wc-${i}`} fill={entry.cambio <= 0 ? "#00f593" : "#ef4444"} />
+              <Cell key={`wc-${i}`} fill={entry.cambio <= 0 ? "var(--primary)" : "#ef4444"} />
             ))}
           </Bar>
         </BarChart>
@@ -413,9 +413,9 @@ export function ExerciseProgressCharts({
                     <XAxis dataKey="date" hide />
                     <YAxis hide domain={["dataMin - 2", "dataMax + 2"]} />
                     <Tooltip
-                      contentStyle={{ background: "#1a1a2e", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "6px", fontSize: "10px", padding: "4px 8px" }}
-                      labelStyle={{ color: "#888", fontSize: "9px" }}
-                      itemStyle={{ color: "#00f593" }}
+                      contentStyle={{ background: "var(--card-bg)", border: "1px solid var(--card-border)", borderRadius: "6px", fontSize: "10px", padding: "4px 8px" }}
+                      labelStyle={{ color: "var(--muted)", fontSize: "9px" }}
+                      itemStyle={{ color: "var(--primary)" }}
                       formatter={(value, _name, props) => {
                         const pr = (props?.payload as { isPR?: boolean })?.isPR;
                         return [`${value} kg${pr ? " PR" : ""}`, ""];
@@ -424,7 +424,7 @@ export function ExerciseProgressCharts({
                     <Line
                       type="monotone"
                       dataKey="kg"
-                      stroke={ex.latestIsPR ? "#fbbf24" : "#00f593"}
+                      stroke={ex.latestIsPR ? "#fbbf24" : "var(--primary)"}
                       strokeWidth={1.5}
                       dot={(props: { cx?: number; cy?: number; payload?: { isPR?: boolean } }) => {
                         const { cx, cy, payload } = props;
@@ -435,7 +435,7 @@ export function ExerciseProgressCharts({
                             cx={cx}
                             cy={cy}
                             r={isPR ? 3.5 : 2}
-                            fill={isPR ? "#fbbf24" : "#00f593"}
+                            fill={isPR ? "#fbbf24" : "var(--primary)"}
                             stroke={isPR ? "#fde68a" : "none"}
                             strokeWidth={isPR ? 1 : 0}
                           />

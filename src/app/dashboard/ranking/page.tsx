@@ -72,7 +72,8 @@ export default function RankingPage() {
   const myRank = rankings.find(r => r.userId === user?.id);
 
   return (
-    <div className="p-4 sm:p-6 max-w-2xl">
+    <div className="max-w-2xl">
+      <div className="app-cabecera"><h1>Ranking</h1></div>
       {/* Header with user stats */}
       {gamification && (
         <div className="glass-card rounded-2xl p-5 mb-6">

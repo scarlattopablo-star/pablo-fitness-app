@@ -17,15 +17,14 @@ const MUSCLE_LABELS: Record<string, string> = {
 };
 
 function getMuscleColor(count: number): string {
-  if (count === 0) return "#27272a";
-  if (count === 1) return "#059669";
-  return "#10b981";
+  if (count === 0) return "var(--musculo-0)";
+  if (count === 1) return "var(--musculo-1)";
+  return "var(--musculo-2)";
 }
 
 function getMuscleGlow(count: number): string {
   if (count === 0) return "none";
-  if (count === 1) return "drop-shadow(0 0 4px rgba(5,150,105,0.4))";
-  return "drop-shadow(0 0 8px rgba(16,185,129,0.6))";
+  return "drop-shadow(0 0 4px var(--musculo-1))";
 }
 
 export default function MuscleHeatmap({ trainedMuscles }: MuscleHeatmapProps) {
@@ -46,10 +45,10 @@ export default function MuscleHeatmap({ trainedMuscles }: MuscleHeatmapProps) {
         <div className="relative w-28 shrink-0">
           <svg viewBox="0 0 120 200" className="w-full">
             {/* Head */}
-            <circle cx="60" cy="20" r="12" fill="#27272a" stroke="#3f3f46" strokeWidth="0.5" />
+            <circle cx="60" cy="20" r="12" fill="var(--musculo-0)" stroke="var(--card-border)" strokeWidth="0.5" />
 
             {/* Neck */}
-            <rect x="55" y="32" width="10" height="8" fill="#27272a" rx="2" />
+            <rect x="55" y="32" width="10" height="8" fill="var(--musculo-0)" rx="2" />
 
             {/* Shoulders */}
             <ellipse cx="35" cy="48" rx="14" ry="8"
@@ -155,8 +154,8 @@ export default function MuscleHeatmap({ trainedMuscles }: MuscleHeatmapProps) {
             />
 
             {/* Forearms */}
-            <ellipse cx="18" cy="95" rx="4" ry="12" fill="#27272a" />
-            <ellipse cx="102" cy="95" rx="4" ry="12" fill="#27272a" />
+            <ellipse cx="18" cy="95" rx="4" ry="12" fill="var(--musculo-0)" />
+            <ellipse cx="102" cy="95" rx="4" ry="12" fill="var(--musculo-0)" />
           </svg>
         </div>
 

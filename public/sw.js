@@ -1,5 +1,5 @@
-const CACHE_NAME = "ps-entrena-v15";
-const STATIC_CACHE = "ps-static-v15";
+const CACHE_NAME = "ps-entrena-v16";
+const STATIC_CACHE = "ps-static-v16";
 
 self.addEventListener("install", (event) => {
   // Activate immediately, don't wait
@@ -83,8 +83,8 @@ self.addEventListener("push", (event) => {
 
       return self.registration.showNotification(data.title || "Nuevo mensaje", {
         body: data.body || "",
-        icon: "/icons/icon-192.png",
-        badge: "/icons/icon-192.png",
+        icon: "/icons/app-192.png",
+        badge: "/icons/app-192.png",
         vibrate: [200, 100, 200, 100, 200],
         tag: tag,
         renotify: true,

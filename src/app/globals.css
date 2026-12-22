@@ -12,6 +12,11 @@
   --danger: #ef4444;
   --warning: #f59e0b;
   --accent: #d4af37;
+  /* Graficos: la app de alumnos los redefine en dashboard/app.css */
+  --linea: rgba(255, 255, 255, 0.05);
+  --musculo-0: #27272a;
+  --musculo-1: #059669;
+  --musculo-2: #10b981;
 }
 
 @theme inline {

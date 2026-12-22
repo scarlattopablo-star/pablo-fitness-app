@@ -36,7 +36,7 @@ export default function ChatPage() {
   const [allUsers, setAllUsers] = useState<{ id: string; full_name: string; email: string; avatar_url: string | null }[]>([]);
   const [loading, setLoading] = useState(true);
   const [blocked, setBlocked] = useState(false);
-  const [pushState, setPushState] = useState<string>("default");
+  const [pushState, setPushState] = useState<string>(""); // se completa al montar: el servidor no lo sabe
   const [unreadConvIds, setUnreadConvIds] = useState<Set<string>>(new Set());
   const { isUserOnline, onlineCount } = usePresenceContext();
 
@@ -121,7 +121,7 @@ export default function ChatPage() {
 
   if (blocked) {
     return (
-      <div className="p-4 sm:p-6 max-w-2xl">
+      <div className="max-w-2xl">
         <div className="glass-card rounded-2xl p-8 text-center">
           <div className="w-16 h-16 rounded-full bg-danger/20 flex items-center justify-center mx-auto mb-4">
             <BellOff className="h-8 w-8 text-danger" />
@@ -137,8 +137,8 @@ export default function ChatPage() {
   }
 
   return (
-    <div className="p-4 sm:p-6 max-w-2xl">
-      <div className="flex items-center justify-between mb-4">
+    <div className="max-w-2xl">
+      <div className="app-cabecera">
         <h1 className="text-2xl font-heading font-bold">Gym Bro</h1>
       </div>
 

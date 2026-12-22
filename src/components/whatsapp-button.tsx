@@ -16,7 +16,7 @@ const onWhatsAppClick = (variant: string) => () =>
   trackEvent("whatsapp_click", { variant });
 
 interface WhatsAppButtonProps {
-  variant?: "floating" | "inline" | "small";
+  variant?: "floating" | "inline" | "small" | "barra";
   className?: string;
   label?: string;
 }
@@ -98,6 +98,15 @@ export default function WhatsAppButton({
       >
         <MessageCircle className="h-5 w-5" />
         {label}
+      </button>
+    );
+  }
+
+  // Pestaña "Pablo" de la barra de abajo de la app
+  if (variant === "barra") {
+    return (
+      <button type="button" onClick={handleOpen} disabled={loading}>
+        <MessageCircle /> Pablo{unread > 0 && ` (${unread})`}
       </button>
     );
   }
