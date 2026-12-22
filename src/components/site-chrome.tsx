@@ -2,7 +2,6 @@ import Link from "next/link";
 import s from "./site-chrome.module.css";
 
 // Menu y pie de las paginas publicas. La portada tiene los suyos sobre la foto.
-export const waLink = (texto: string) => "https://wa.me/59897336318?text=" + encodeURIComponent(texto);
 
 export function SiteHeader() {
   return (

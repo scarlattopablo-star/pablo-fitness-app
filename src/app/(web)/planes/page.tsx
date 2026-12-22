@@ -59,7 +59,7 @@ export default function PlanesPage() {
             <Link key={plan.slug} href={`/planes/${plan.slug}?duration=${duration}`} className={s.card}>
               <h3>{plan.name}</h3>
               <p>{plan.shortDescription}</p>
-              <span>{plan.isCouple ? "Consultar precio" : `Elegir por ${formatPrice(plan.prices[duration], plan.currency)}`}</span>
+              <span>Elegir por {formatPrice(plan.prices[duration], plan.currency)}{plan.isCouple && " los dos"}</span>
             </Link>
           ))}
         </div>

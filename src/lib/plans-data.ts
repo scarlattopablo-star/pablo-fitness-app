@@ -164,8 +164,8 @@ export const PLANS: Plan[] = [
     ],
     icon: 'Users',
     color: '#FF5722',
-    // Sin precio en dolares definido todavia: se coordina por WhatsApp y no pasa por el checkout.
-    prices: { '1-mes': 0, '3-meses': 0, '6-meses': 0, '1-ano': 0, '30-dias': 0 },
+    // Total por las dos personas: 20% menos que dos planes individuales.
+    prices: { '1-mes': 240, '3-meses': 560, '6-meses': 860, '1-ano': 1440, '30-dias': 0 },
     isCouple: true,
   },
   {
