@@ -10,7 +10,7 @@ import { trackEvent } from "@/lib/track-event";
 const ADMIN_ID = "fbc38340-5d8f-4f5f-91e0-46e3a8cb8d2f";
 const WA_URL =
   "https://wa.me/59897336318?text=" +
-  encodeURIComponent("Hola, quiero info del reto Gluteos 360");
+  encodeURIComponent("Hola Pablo, quiero un plan a medida");
 
 const onWhatsAppClick = (variant: string) => () =>
   trackEvent("whatsapp_click", { variant });
